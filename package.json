@@ -1,6 +1,6 @@
 {
   "name": "julia-studyfox",
-  "version": "0.42.0",
+  "version": "0.43.0",
   "private": true,
   "type": "module",
   "description": "Private, single-user, browser-only flashcard app inspired by gizmo.ai, plus a tool to rescue existing Gizmo cards.",
