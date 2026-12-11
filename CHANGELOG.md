@@ -3,6 +3,12 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
+## 0.43.0 — Analytics privacy proposal
+
+_2026-12-11 · PR #44_
+
+- Documented the proposed opt-in analytics safeguards and what must be verified before enabling them. Studyfox still does not load Google Analytics.
+
 ## 0.42.0 — Local full smoke confidence
 
 _2026-12-02 · PR #42_

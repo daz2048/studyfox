@@ -47,6 +47,17 @@ push you want live anyway). Pages must use the **GitHub Actions** source.
 The workflow derives `VITE_BASE` from the repository name. Check the workflow run and the public address after deployment; approve the
 `github-pages` environment if GitHub requires it. A failed verification or deployment leaves the previous site in place.
 
+### Proposed analytics configuration
+
+There is no GA configuration to set today. Before enabling the [isolated analytics proposal](adr/0012-opt-in-analytics.md), the owner must
+select or create a GA4 property, set its time zone and currency, and create a Web data stream for `https://daz2048.github.io/studyfox/`. Use the
+stream's public `G-...` Measurement ID, not an account or property number. No Google credentials or Measurement Protocol secret belong in Pages.
+Disable enhanced measurement and advertising features, and review the privacy settings listed in the ADR.
+
+Once isolation and delivery are validated, a permitted maintainer must assess how to supply the public ID only to the production Pages build.
+That build must leave analytics disabled with an actionable diagnostic if the ID is missing or invalid. After an authorized deployment,
+explicitly opt in on the live site and check GA Realtime or DebugView; also confirm no GA requests after declining or on a default local build.
+
 ### Publish an update by hand
 
 1. Build and test `main`:
