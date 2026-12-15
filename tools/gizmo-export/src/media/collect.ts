@@ -1,4 +1,5 @@
 import { hostKind, type HostConfig } from '../guard.ts';
+import type { RawResponse } from '../capture.ts';
 import { isSensitiveQueryKey } from '../redact.ts';
 
 export const URL_IN_TEXT = /https?:\/\/[^\s"'<>()[\]\\]+/g;
@@ -80,6 +81,32 @@ export function collectMediaUrls(bodies: unknown[], config: HostConfig): string[
   };
   bodies.forEach(visit);
   return [...found];
+}
+
+export function collectDeckMediaUrls(
+  responses: readonly RawResponse[],
+  config: HostConfig,
+): string[] {
+  return collectMediaUrls(
+    responses
+      .filter(({ url }) => {
+        try {
+          const path = new URL(url).pathname;
+          return (
+            path === '/api/get_recently_added_cards_info' ||
+            path === '/api/get_deck' ||
+            path === '/api/get_decks_quiz_info' ||
+            path === '/api/get_deck_study_topics' ||
+            path === '/api/get_deck_popularity' ||
+            /^\/data\/decks\/v1(?:\/|$)/.test(path)
+          );
+        } catch {
+          return false;
+        }
+      })
+      .map(({ body }) => body),
+    config,
+  );
 }
 
 /** Stable index key: the URL minus fragment, credentials and signature-like params. */

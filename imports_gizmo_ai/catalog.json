@@ -1,44 +1,44 @@
 {
   "schema": "daz-gizmo/public-deck-catalog",
   "version": 1,
-  "snapshotId": "20261130-162456",
-  "generatedAt": 1796055896000,
+  "snapshotId": "20261214-205000",
+  "generatedAt": 1797278044815,
   "decks": [
     {
       "gizmoId": "99834199",
       "title": "🤍❤️A-level Polish 🥟",
-      "cardCount": 279,
-      "snapshotId": "20261130-162456",
-      "scrapedAt": 1796055896000,
-      "mediaCount": 0,
-      "bundle": "app-bundles/20261130-162456/99834199.bundle.json"
+      "cardCount": 465,
+      "snapshotId": "20261214-205000",
+      "scrapedAt": 1797278044815,
+      "mediaCount": 1,
+      "bundle": "app-bundles/20261214-205000/99834199.bundle.json"
     },
     {
       "gizmoId": "97636594",
       "title": "💙A-level Psychology🧠",
-      "cardCount": 813,
-      "snapshotId": "20261130-162456",
-      "scrapedAt": 1796055896000,
-      "mediaCount": 5,
-      "bundle": "app-bundles/20261130-162456/97636594.bundle.json"
+      "cardCount": 949,
+      "snapshotId": "20261214-205000",
+      "scrapedAt": 1797278044815,
+      "mediaCount": 8,
+      "bundle": "app-bundles/20261214-205000/97636594.bundle.json"
     },
     {
       "gizmoId": "97636555",
       "title": "🧡A- level Chemistry🧪",
-      "cardCount": 398,
-      "snapshotId": "20261130-162456",
-      "scrapedAt": 1796055896000,
-      "mediaCount": 9,
-      "bundle": "app-bundles/20261130-162456/97636555.bundle.json"
+      "cardCount": 489,
+      "snapshotId": "20261214-205000",
+      "scrapedAt": 1797278044815,
+      "mediaCount": 18,
+      "bundle": "app-bundles/20261214-205000/97636555.bundle.json"
     },
     {
       "gizmoId": "97634365",
       "title": "💚A- level Biology🧬",
-      "cardCount": 1215,
-      "snapshotId": "20261130-162456",
-      "scrapedAt": 1796055896000,
-      "mediaCount": 52,
-      "bundle": "app-bundles/20261130-162456/97634365.bundle.json"
+      "cardCount": 1394,
+      "snapshotId": "20261214-205000",
+      "scrapedAt": 1797278044815,
+      "mediaCount": 56,
+      "bundle": "app-bundles/20261214-205000/97634365.bundle.json"
     }
   ]
 }

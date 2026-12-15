@@ -10,7 +10,7 @@ import {
   writeSnapshot,
 } from '../imports/snapshot.ts';
 import { snapshotRecordsFromResponses } from '../normalize/mappers/gizmo-v1.ts';
-import { collectMediaUrls, mediaKey } from '../media/collect.ts';
+import { collectDeckMediaUrls, mediaKey } from '../media/collect.ts';
 import { loadMediaIndex, mediaFileName } from '../media/download.ts';
 import { loadRawRun } from '../normalize/raw.ts';
 import { resolveRunId } from '../paths.ts';
@@ -49,10 +49,7 @@ export async function runSnapshotCreate(
   const records = snapshotRecordsFromResponses(run.responses);
   const mediaIndex = await loadMediaIndex(env.paths.mediaIndexFile);
   const mediaIds = new Set<string>();
-  for (const url of collectMediaUrls(
-    run.responses.map((response) => response.body),
-    config,
-  )) {
+  for (const url of collectDeckMediaUrls(run.responses, config)) {
     const entry = mediaIndex[mediaKey(url)];
     if (!entry) {
       throw new CliError(`Run references media that has not been downloaded: ${redactUrl(url)}`);

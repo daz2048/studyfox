@@ -45,7 +45,7 @@ export const dataValid: Check = async (root) => {
     /^imports_gizmo_ai\/snapshots\/[^/]+\/manifest\.json$/.test(name),
   )) {
     try {
-      const manifest = parseSnapshotManifest(JSON.parse(readText(root, file) ?? ''));
+      const manifest = parseSnapshotManifest(JSON.parse(readFileSync(join(root, file), 'utf8')));
       await verifySnapshot(`${root}/imports_gizmo_ai`, manifest);
     } catch (error) {
       problems.push(`${file}: ${error instanceof Error ? error.message : String(error)}`);
