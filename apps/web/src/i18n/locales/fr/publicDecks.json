@@ -1,6 +1,7 @@
 {
   "title": "Paquets publics",
   "intro": "Une sélection d’instantanés de paquets Gizmo fournis avec cette application. Vérifiez d’abord l’importation ; rien n’est ajouté tant que vous n’avez pas confirmé. Une nouvelle importation n’ajoute par défaut que les nouveaux éléments et ne duplique jamais une carte Gizmo correspondante.",
+  "lastSynced": "Dernière synchronisation avec Gizmo : {{when}}",
   "listLabel": "Paquets publics disponibles",
   "status": {
     "update": "Mise à jour disponible",

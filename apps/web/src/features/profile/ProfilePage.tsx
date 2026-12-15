@@ -59,9 +59,9 @@ export function ProfilePage() {
 
 function Stat({ label, value, testId }: { label: string; value: string; testId: string }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
+    <div className="min-w-0 rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
       <dt className="text-xs text-slate-500 dark:text-slate-400">{label}</dt>
-      <dd className="text-2xl font-semibold" data-testid={testId}>
+      <dd className="break-words text-2xl font-semibold" data-testid={testId}>
         {value}
       </dd>
     </div>

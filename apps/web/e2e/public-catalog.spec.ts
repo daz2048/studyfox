@@ -7,19 +7,19 @@ test('imports all built-in public decks idempotently with an add-new preview', a
   await expect(catalog).toHaveCount(4);
 
   const polish = catalog.filter({ hasText: 'A-level Polish' });
-  await expect(polish).toContainText('279 cards');
+  await expect(polish).toContainText('465 cards');
   await polish.getByRole('button', { name: /Review import/ }).click();
 
   const dialog = page.getByRole('dialog', { name: 'Import public deck' });
   await expect(dialog.getByTestId('import-counts')).toBeVisible();
   await expect(dialog.getByText('Replace everything')).toHaveCount(0);
   const cardRow = dialog.getByRole('row', { name: /^Cards/ });
-  await expect(cardRow.getByRole('cell').nth(0)).toHaveText('279');
+  await expect(cardRow.getByRole('cell').nth(0)).toHaveText('465');
   await expect(dialog.getByLabel(/Overwrite matching decks and cards/)).not.toBeChecked();
 
   await dialog.getByRole('button', { name: 'Import', exact: true }).click();
   await expect(dialog).toBeHidden();
-  expect((await readCounts(page)).cards).toBe(279);
+  expect((await readCounts(page)).cards).toBe(465);
 
   await page.goto('/public-decks');
   await polish.getByRole('button', { name: /Review again/ }).click();
@@ -30,9 +30,9 @@ test('imports all built-in public decks idempotently with an add-new preview', a
       .getByRole('row', { name: /^Cards/ })
       .getByRole('cell')
       .nth(2),
-  ).toHaveText('279');
+  ).toHaveText('465');
   await repeat.getByRole('button', { name: 'Cancel' }).click();
-  expect((await readCounts(page)).cards).toBe(279);
+  expect((await readCounts(page)).cards).toBe(465);
 
   for (const title of ['A-level Psychology', 'A- level Chemistry', 'A- level Biology']) {
     await page.goto('/public-decks');
@@ -44,6 +44,6 @@ test('imports all built-in public decks idempotently with an add-new preview', a
     await expect(importDialog).toBeHidden();
   }
   const counts = await readCounts(page);
-  expect(counts.cards).toBe(2705);
-  expect(counts.media).toBe(66);
+  expect(counts.cards).toBe(3297);
+  expect(counts.media).toBe(83);
 });

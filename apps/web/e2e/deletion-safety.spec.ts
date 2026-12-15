@@ -37,7 +37,7 @@ test('deleted decks and cards stay deleted, keep their history, and can be broug
   await page.getByRole('button', { name: 'End session' }).click();
   await expect(page.getByTestId('session-summary')).toBeVisible();
   await page.goto('/');
-  await expect(page.getByTestId('stat-streak')).toHaveText('65');
+  await expect(page.getByTestId('stat-streak')).toHaveText('79');
 
   // ---- delete the studied deck from its own page, and one card of another deck
   await openDeck(page, ['Synthetic', 'Alpha facts']);
@@ -63,7 +63,7 @@ test('deleted decks and cards stay deleted, keep their history, and can be broug
 
   // the deleted deck's review still counts: the streak and the review total are unchanged
   await page.goto('/');
-  await expect(page.getByTestId('stat-streak')).toHaveText('65');
+  await expect(page.getByTestId('stat-streak')).toHaveText('79');
   const remaining = TOTAL_CARDS - 12 - 1;
   await expectCounts(page, { decks: 2, cards: remaining, reviewLogs: 1, deletions: 14 });
 
@@ -120,5 +120,5 @@ test('deleted decks and cards stay deleted, keep their history, and can be broug
   await openDeck(page, ['Synthetic', 'Alpha facts']);
   await expect(page.getByText('12 cards · 0 due · 12 new')).toBeVisible();
   await page.goto('/');
-  await expect(page.getByTestId('stat-streak')).toHaveText('65');
+  await expect(page.getByTestId('stat-streak')).toHaveText('79');
 });

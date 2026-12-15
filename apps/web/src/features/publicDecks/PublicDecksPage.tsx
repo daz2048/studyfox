@@ -5,6 +5,7 @@ import { Button } from '../../components/Button.tsx';
 import { useDb } from '../../components/DbContext.tsx';
 import { Badge } from '../../components/Field.tsx';
 import { useToast } from '../../components/Toast.tsx';
+import { formatDateTime } from '../../lib/format.ts';
 import { ImportDialog } from '../importExport/ImportDialog.tsx';
 import { PUBLIC_DECKS, type PublicDeckEntry } from './catalog.ts';
 
@@ -49,6 +50,7 @@ export function PublicDecksContent({
     [db, entries],
   );
   const byId = new Map(statuses ?? []);
+  const lastSyncedAt = entries.reduce((latest, entry) => Math.max(latest, entry.scrapedAt), 0);
 
   const openImport = async (entry: PublicDeckEntry) => {
     setLoading(entry.gizmoId);
@@ -72,6 +74,14 @@ export function PublicDecksContent({
       <header className="mb-6">
         <h1 className="text-2xl font-semibold">{t('title')}</h1>
         <p className="mt-1 max-w-2xl text-sm text-slate-600 dark:text-slate-400">{t('intro')}</p>
+        {lastSyncedAt > 0 && (
+          <p
+            className="mt-3 inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-sm font-medium text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200"
+            data-testid="public-decks-last-sync"
+          >
+            {t('lastSynced', { when: formatDateTime(lastSyncedAt) })}
+          </p>
+        )}
       </header>
 
       <section aria-label={t('listLabel')} className="grid gap-4 md:grid-cols-2">

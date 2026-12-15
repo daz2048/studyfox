@@ -1,6 +1,7 @@
 {
   "title": "Public decks",
   "intro": "Curated Gizmo deck snapshots bundled with this app. Review the import first; nothing is added until you confirm. Re-importing defaults to new items only and never duplicates a matching Gizmo card.",
+  "lastSynced": "Last synced with Gizmo: {{when}}",
   "listLabel": "Available public decks",
   "status": {
     "update": "Update available",

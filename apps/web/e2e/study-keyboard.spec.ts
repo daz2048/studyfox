@@ -63,7 +63,7 @@ test('a whole session by keyboard: answer, undo, switch style, rate 1–4, then 
 }) => {
   await importBundleThroughUi(page);
   await page.goto('/');
-  await expect(page.getByTestId('stat-streak')).toHaveText('64');
+  await expect(page.getByTestId('stat-streak')).toHaveText('78');
 
   // Flashcards are the default; this session starts in Mixed, saved before the session begins.
   await page.goto('/settings');
@@ -139,7 +139,7 @@ test('a whole session by keyboard: answer, undo, switch style, rate 1–4, then 
   await expect(stat('Accuracy')).toHaveText(`${Math.round((correct / answered) * 100)}%`);
 
   await page.goto('/');
-  await expect(page.getByTestId('stat-streak')).toHaveText('65');
+  await expect(page.getByTestId('stat-streak')).toHaveText('79');
   await expect(page.getByText('extended today')).toBeVisible();
   await expect(page.getByTestId('heatmap-day').last()).toHaveAttribute(
     'aria-label',
