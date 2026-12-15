@@ -3,6 +3,14 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
+## 0.44.0 — Live Gizmo deck sync
+
+_2026-12-15 · PR #45_
+
+- Synced the public Polish, Psychology, Chemistry, and Biology decks with the live Gizmo profile.
+- Added 660 new cards and updated 24 changed cards across 612 discovered deck nodes.
+- Added privacy-safe deck media collection and validation for large snapshot manifests.
+
 ## 0.43.0 — Analytics privacy proposal
 
 _2026-12-11 · PR #44_
