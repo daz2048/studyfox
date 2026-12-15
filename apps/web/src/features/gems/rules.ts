@@ -1,8 +1,9 @@
 import type { StreakTier } from '../stats/streakTiers.ts';
+import { GIZMO_PROFILE_SEED } from '../profile/gizmoSeed.ts';
 
 /** The ledger id of the one-off starting grant: Julia's Gizmo coin balance and the free freeze a new streak gets. */
 export const SEED_ID = 'seed';
-export const SEED_GEMS = 494;
+export const SEED_GEMS = GIZMO_PROFILE_SEED.gems;
 export const SEED_FREEZES = 1;
 
 /** Extra gems the first time a day reaches each tier (Flame earns none: it is just "studied today"). */

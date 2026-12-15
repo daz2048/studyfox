@@ -1,6 +1,7 @@
 {
   "title": "Öffentliche Stapel",
   "intro": "Ausgewählte Gizmo-Stapel als Momentaufnahmen, die in dieser App enthalten sind. Sieh dir den Import zuerst an; es wird nichts hinzugefügt, bis du bestätigst. Ein erneuter Import fügt standardmäßig nur neue Elemente hinzu und dupliziert nie eine passende Gizmo-Karte.",
+  "lastSynced": "Zuletzt mit Gizmo synchronisiert: {{when}}",
   "listLabel": "Verfügbare öffentliche Stapel",
   "status": {
     "update": "Update verfügbar",

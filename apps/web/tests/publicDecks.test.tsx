@@ -24,6 +24,9 @@ describe('<PublicDecksContent>', () => {
     };
     renderWithApp(<PublicDecksContent entries={[entry]} />, { db });
 
+    expect(screen.getByTestId('public-decks-last-sync').textContent).toMatch(
+      /^Last synced with Gizmo: /,
+    );
     fireEvent.click(await screen.findByRole('button', { name: /Review import/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Import public deck' });
     expect(within(dialog).queryByText('Replace everything')).toBeNull();

@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { launchContext } from '../browser.ts';
 import type { GizmoConfig } from '../config.ts';
 import { KillSwitch, KillSwitchError, checkRequest, type Throttle } from '../guard.ts';
-import { collectMediaUrls, mediaKey } from '../media/collect.ts';
+import { collectDeckMediaUrls, mediaKey } from '../media/collect.ts';
 import {
   downloadMedia,
   fsMediaStore,
@@ -35,10 +35,7 @@ export async function runMedia(
 ): Promise<void> {
   const runId = await resolveRunId(env.paths, options.run);
   const run = await loadRawRun(join(env.paths.rawDir, runId), runId);
-  const found = collectMediaUrls(
-    run.responses.map((r) => r.body),
-    config,
-  );
+  const found = collectDeckMediaUrls(run.responses, config);
   const allowed = found.filter((url) => checkRequest({ method: 'GET', url }, config).allowed);
   const refused = found.filter((url) => !allowed.includes(url));
 

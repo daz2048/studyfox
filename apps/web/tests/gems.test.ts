@@ -101,6 +101,29 @@ describe('gem wallet', () => {
     expect(wallet.inventory).toEqual({ freeze: 1, repair: 0, hint: 0 });
   });
 
+  it('upgrades the old Gizmo starting grant without touching later purchases', async () => {
+    const db = freshDb();
+    await db.gemLedger.add({
+      id: 'seed',
+      at: NOW - DAY,
+      kind: 'grant',
+      gems: 494,
+      item: 'freeze',
+      qty: 1,
+    });
+    await db.gemLedger.add({
+      id: 'purchase',
+      at: NOW,
+      kind: 'purchase',
+      gems: -75,
+      item: 'hint',
+      qty: 5,
+    });
+    expect(await ensureGemSeed(db, NOW)).toBe(true);
+    expect(await ensureGemSeed(db, NOW)).toBe(false);
+    expect((await loadWallet(db, NOW, TZ)).balance).toBe(SEED_GEMS - 75);
+  });
+
   it('buys packs and looks only with enough gems, and never the same look twice', async () => {
     const db = freshDb();
     await ensureGemSeed(db, NOW);
@@ -108,13 +131,27 @@ describe('gem wallet', () => {
     expect(await buyPack(db, 'hint', { qty: 5, price: 1 }, NOW, TZ)).toBe('unknown');
     expect(await buyCosmetic(db, 'palette:sunset', NOW, TZ)).toBe('ok');
     expect(await buyCosmetic(db, 'palette:sunset', NOW, TZ)).toBe('owned');
-    expect(await buyCosmetic(db, 'palette:aurora', NOW, TZ)).toBe('short');
+    expect(await buyCosmetic(db, 'palette:aurora', NOW, TZ)).toBe('ok');
     const wallet = await loadWallet(db, NOW, TZ);
-    expect(wallet.balance).toBe(SEED_GEMS - 75 - 400);
+    expect(wallet.balance).toBe(SEED_GEMS - 75 - 400 - 600);
     expect(wallet.inventory.hint).toBe(5);
-    expect([...wallet.owned]).toEqual(['palette:sunset']);
+    expect(wallet.owned).toEqual(new Set(['palette:sunset', 'palette:aurora']));
     expect(await spendHint(db, 'card', NOW)).toBe(true);
     expect((await loadWallet(db, NOW, TZ)).inventory.hint).toBe(4);
+  });
+
+  it('rejects purchases when the available balance is too low', async () => {
+    const db = freshDb();
+    await ensureGemSeed(db, NOW);
+    await db.gemLedger.add({
+      id: 'spent',
+      at: NOW,
+      kind: 'purchase',
+      gems: -SEED_GEMS,
+      item: 'hint',
+      qty: 1,
+    });
+    expect(await buyPack(db, 'hint', { qty: 5, price: 75 }, NOW, TZ)).toBe('short');
   });
 
   it('uses freezes for a missed gap only when there are enough for all of it', async () => {
@@ -156,16 +193,15 @@ describe('gem wallet', () => {
       expect(drawChestPrize(owned, () => r).kind).not.toBe('cosmetic');
     }
     const db = freshDb();
-    await ensureGemSeed(db, NOW);
     expect(await openChest(db, NOW, () => 0, TZ)).toBe('short');
-    await db.gemLedger.add({ id: 'gift', at: NOW, kind: 'grant', gems: 1000 });
+    await ensureGemSeed(db, NOW);
     expect(await openChest(db, NOW, () => 0, TZ)).toEqual({
       kind: 'powerUp',
       item: 'freeze',
       qty: 3,
     });
     const wallet = await loadWallet(db, NOW, TZ);
-    expect(wallet.balance).toBe(SEED_GEMS);
+    expect(wallet.balance).toBe(SEED_GEMS - 1000);
     expect(wallet.inventory.freeze).toBe(4);
   });
 

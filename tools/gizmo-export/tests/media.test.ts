@@ -1,7 +1,14 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { KillSwitch, KillSwitchError, Throttle } from '../src/guard.ts';
-import { collectMediaUrls, findImageUrls, imageType, mediaKey } from '../src/media/collect.ts';
+import {
+  collectDeckMediaUrls,
+  collectMediaUrls,
+  findImageUrls,
+  imageType,
+  mediaKey,
+} from '../src/media/collect.ts';
+import type { RawResponse } from '../src/capture.ts';
 import {
   downloadMedia,
   fsMediaStore,
@@ -51,6 +58,34 @@ describe('collectMediaUrls', () => {
 
   it('does not treat ordinary links as images', () => {
     expect(findImageUrls('https://example.org/readme.txt', config)).toEqual([]);
+  });
+
+  it('collects only media from deck-owned endpoints', () => {
+    const response = (url: string, body: unknown): RawResponse => ({
+      seq: 1,
+      url,
+      pattern: url,
+      method: 'POST',
+      status: 200,
+      capturedAt: 1,
+      body,
+    });
+    expect(
+      collectDeckMediaUrls(
+        [
+          response('https://api.example.test/api/get_recently_added_cards_info', {
+            cards: [{ image_url: 'https://img.example.test/card.png' }],
+          }),
+          response('https://api.example.test/users/rpc/profile:sync_my_details', {
+            image: 'https://img.example.test/profile.png',
+          }),
+          response('https://api.example.test/data/decks/v1/123/notes?offset=0&limit=100', {
+            body: '![note](https://img.example.test/note.png)',
+          }),
+        ],
+        config,
+      ),
+    ).toEqual(['https://img.example.test/card.png', 'https://img.example.test/note.png']);
   });
 });
 

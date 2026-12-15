@@ -5,49 +5,49 @@ export const GENERATED_PUBLIC_DECKS: PublicDeckEntry[] = [
   {
     gizmoId: '99834199',
     title: '🤍❤️A-level Polish 🥟',
-    cardCount: 279,
-    snapshotId: '20261130-162456',
-    scrapedAt: 1796055896000,
-    mediaCount: 0,
+    cardCount: 465,
+    snapshotId: '20261214-205000',
+    scrapedAt: 1797278044815,
+    mediaCount: 1,
     load: async () =>
       (
-        await import('../../../../../imports_gizmo_ai/app-bundles/20261130-162456/99834199.bundle.json')
+        await import('../../../../../imports_gizmo_ai/app-bundles/20261214-205000/99834199.bundle.json')
       ).default,
   },
   {
     gizmoId: '97636594',
     title: '💙A-level Psychology🧠',
-    cardCount: 813,
-    snapshotId: '20261130-162456',
-    scrapedAt: 1796055896000,
-    mediaCount: 5,
+    cardCount: 949,
+    snapshotId: '20261214-205000',
+    scrapedAt: 1797278044815,
+    mediaCount: 8,
     load: async () =>
       (
-        await import('../../../../../imports_gizmo_ai/app-bundles/20261130-162456/97636594.bundle.json')
+        await import('../../../../../imports_gizmo_ai/app-bundles/20261214-205000/97636594.bundle.json')
       ).default,
   },
   {
     gizmoId: '97636555',
     title: '🧡A- level Chemistry🧪',
-    cardCount: 398,
-    snapshotId: '20261130-162456',
-    scrapedAt: 1796055896000,
-    mediaCount: 9,
+    cardCount: 489,
+    snapshotId: '20261214-205000',
+    scrapedAt: 1797278044815,
+    mediaCount: 18,
     load: async () =>
       (
-        await import('../../../../../imports_gizmo_ai/app-bundles/20261130-162456/97636555.bundle.json')
+        await import('../../../../../imports_gizmo_ai/app-bundles/20261214-205000/97636555.bundle.json')
       ).default,
   },
   {
     gizmoId: '97634365',
     title: '💚A- level Biology🧬',
-    cardCount: 1215,
-    snapshotId: '20261130-162456',
-    scrapedAt: 1796055896000,
-    mediaCount: 52,
+    cardCount: 1394,
+    snapshotId: '20261214-205000',
+    scrapedAt: 1797278044815,
+    mediaCount: 56,
     load: async () =>
       (
-        await import('../../../../../imports_gizmo_ai/app-bundles/20261130-162456/97634365.bundle.json')
+        await import('../../../../../imports_gizmo_ai/app-bundles/20261214-205000/97634365.bundle.json')
       ).default,
   },
 ];

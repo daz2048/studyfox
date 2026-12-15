@@ -11,6 +11,8 @@
     "loading": "Chargement des statistiques…",
     "streak": "Série de jours",
     "bestStreak": "Meilleure série",
+    "level": "Niveau Gizmo",
+    "xp": "XP Gizmo",
     "days_one": "{{count}} jour",
     "days_many": "{{count}} de jours",
     "days_other": "{{count}} jours",

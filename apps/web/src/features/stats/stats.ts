@@ -4,6 +4,7 @@ import { countIntroducedSince, listReviewLogsSince } from '../../db/repositories
 import type { ReviewLogRow } from '../../db/types.ts';
 import { addDays, dayKey, startOfDay } from '../../lib/time.ts';
 import { loadProtectedDays, type Protection } from '../gems/ledger.ts';
+import { GIZMO_PROFILE_SEED } from '../profile/gizmoSeed.ts';
 import { loadStudySettings } from '../settings/studySettings.ts';
 import { loadStreakSeed, seedDays, type StreakSeed } from './streakSeed.ts';
 
@@ -167,6 +168,9 @@ export function computeBestStreak(
 export interface ProfileStats {
   streak: number;
   bestStreak: number;
+  /** Live Gizmo profile values captured with the source snapshot. */
+  level: number;
+  xp: number;
   /** Cards in decks that are not archived. */
   cards: number;
   /** Of those, cards studied at least once. */
@@ -206,10 +210,12 @@ export async function loadProfileStats(
   }
   return {
     streak: computeStreak(allReviewTimes, now, timeZone, seeded).streak,
-    bestStreak: computeBestStreak(allReviewTimes, timeZone, seeded),
+    bestStreak: Math.max(computeBestStreak(allReviewTimes, timeZone, seeded), seed?.bestDays ?? 0),
+    level: GIZMO_PROFILE_SEED.level,
+    xp: GIZMO_PROFILE_SEED.xp,
     cards,
     studied: cards - unseen,
-    reviews: allReviewTimes.length,
+    reviews: GIZMO_PROFILE_SEED.totalReviews + allReviewTimes.length,
     retention: reviewed > 0 ? retained / reviewed : null,
   };
 }

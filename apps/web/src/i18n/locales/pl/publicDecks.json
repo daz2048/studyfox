@@ -1,6 +1,7 @@
 {
   "title": "Publiczne talie",
   "intro": "Wybrane migawki talii z Gizmo dołączone do tej aplikacji. Najpierw sprawdź import; nic nie zostanie dodane, dopóki nie potwierdzisz. Ponowny import domyślnie dodaje tylko nowe elementy i nigdy nie duplikuje pasującej fiszki z Gizmo.",
+  "lastSynced": "Ostatnia synchronizacja z Gizmo: {{when}}",
   "listLabel": "Dostępne publiczne talie",
   "status": {
     "update": "Dostępna aktualizacja",

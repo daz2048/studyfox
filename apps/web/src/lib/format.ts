@@ -7,6 +7,10 @@ const decimal = (n: number, digits: number) =>
     maximumFractionDigits: digits,
   }).format(n);
 
+export function formatNumber(n: number): string {
+  return new Intl.NumberFormat(currentLocale()).format(n);
+}
+
 /** Compact interval label for the rating buttons, in the active language: `<1m`, `10m`, `4d`, `3mo`. */
 export function formatInterval(ms: number): string {
   if (ms < MINUTE_MS) return i18n.t('common:interval.lessThanMinute');

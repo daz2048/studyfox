@@ -3,6 +3,7 @@ import { getSetting, setSetting, SETTING_KEYS } from '../../db/repositories/sett
 import type { GemLedgerRow } from '../../db/types.ts';
 import { newId } from '../../lib/ids.ts';
 import { addDays, dayKey, startOfDay } from '../../lib/time.ts';
+import { LEGACY_GIZMO_GEMS } from '../profile/gizmoSeed.ts';
 import { computeStreak, streakExtraDays } from '../stats/stats.ts';
 import { loadStreakSeed, seedDays } from '../stats/streakSeed.ts';
 import { COSMETICS, findCosmetic, mascotCosmetic } from './cosmetics.ts';
@@ -83,7 +84,19 @@ const walletTables = (db: AppDb) => [db.gemLedger, db.reviewLogs, db.settings];
 /** Writes the starting grant once; never again, even if every gem was spent. */
 export async function ensureGemSeed(db: AppDb, now: number): Promise<boolean> {
   return db.transaction('rw', db.gemLedger, async () => {
-    if (await db.gemLedger.get(SEED_ID)) return false;
+    const existing = await db.gemLedger.get(SEED_ID);
+    if (existing) {
+      if (
+        existing.kind === 'grant' &&
+        existing.gems === LEGACY_GIZMO_GEMS &&
+        existing.item === 'freeze' &&
+        existing.qty === SEED_FREEZES
+      ) {
+        await db.gemLedger.put({ ...existing, gems: SEED_GEMS });
+        return true;
+      }
+      return false;
+    }
     await db.gemLedger.add({
       id: SEED_ID,
       at: now,

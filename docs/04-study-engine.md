@@ -70,10 +70,11 @@ question ([B15](../backlog/partially-done/B15-themes-and-weather-scenery.md)).
 Due today, new available, streak, last-30-days heatmap, retention per deck (all derived from `reviewLogs`).
 
 **Streak.** Consecutive local days with at least one review, ending today; a day not yet reviewed keeps it alive until midnight. It
-starts with 64 days (`STREAK_SEED_DAYS`), so it carries on from the Gizmo streak: the first time the app opens it stores
-`streak.seed = { days: 64, anchor }` in the local `settings` table, where `anchor` is the day of the first review here (or today), and
-the 64 days before the anchor count like review days. Settings → Study → "Reset streak to 0" sets `days` to 0 (streak and best streak
-both lose the 64; real reviews still count) and the seed is never written again. The seed is not part of backups.
+starts from the live Gizmo profile captured with the deck snapshot: 78 days with an 84-day best streak. The first time the app opens it
+stores `streak.seed = { days: 78, bestDays: 84, anchor }` in the local `settings` table. The `anchor` is the day of the first review here
+(or today), and the 78 days before it count like review days. Existing untouched 64-day seeds upgrade once; a reset seed stays at zero.
+Settings → Study → "Reset streak to 0" sets both `days` and `bestDays` to 0 (real reviews still count), and the seed is never added again.
+The imported historical review baseline is 7,061 answers. Seed values are not part of backups.
 
 Clicking the streak chip in the top bar opens the streak dialog, laid out like Gizmo's: four Sunday-to-Saturday weeks with a flame or
 gem per day and today ringed, and "N questions to get <tier>" for today. A day's gem tier comes from its review count only (Flame 1,
@@ -115,8 +116,9 @@ is in `features/gems/`; prices and earning rules are in `rules.ts`, cosmetic pri
 
 - **Derived earnings.** Gems are recomputed from `reviewLogs`; only grants, purchases, uses and chest results are stored in `gemLedger`.
   Balance is derived earnings plus the signed ledger total, so a backup cannot drift.
-- **Starting grant.** The first start grants 494 gems and one streak freeze, once. Only reviews from that day onward earn gems; imported
-  history never pays out.
+- **Starting grant.** The first start grants the live Gizmo balance of 3,555 gems and one streak freeze, once. An existing untouched
+  494-gem seed is upgraded once without changing later spending or uses. Only reviews from that day onward earn gems; imported history
+  never pays out.
 - **Earning.** One gem for each right first try per card per local day, except flashcards and answers after a hint. Daily streak-tier
   bonuses and automatically credited daily, weekly and streak quests are derived from review history.
 - **Shop.** `/gems` sells streak freezes, repairs, hints, a mystery chest and looks, grouped as palettes, mascots, busy-day mascots and

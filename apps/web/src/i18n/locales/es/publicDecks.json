@@ -1,6 +1,7 @@
 {
   "title": "Mazos públicos",
   "intro": "Instantáneas seleccionadas de mazos de Gizmo incluidas con esta aplicación. Revisa primero la importación; no se añade nada hasta que lo confirmes. Al volver a importar, por defecto solo se añaden elementos nuevos y nunca se duplica una tarjeta de Gizmo coincidente.",
+  "lastSynced": "Última sincronización con Gizmo: {{when}}",
   "listLabel": "Mazos públicos disponibles",
   "status": {
     "update": "Actualización disponible",
