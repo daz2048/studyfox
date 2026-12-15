@@ -11,6 +11,8 @@
     "loading": "Завантаження статистики…",
     "streak": "Серія днів",
     "bestStreak": "Найкраща серія",
+    "level": "Рівень Gizmo",
+    "xp": "XP Gizmo",
     "days_one": "{{count}} день",
     "days_few": "{{count}} дні",
     "days_many": "{{count}} днів",

@@ -1,13 +1,15 @@
 import type { AppDb } from '../../db/dexie.ts';
 import { getSetting, setSetting, SETTING_KEYS } from '../../db/repositories/settings.ts';
 import { addDays, dayKey } from '../../lib/time.ts';
+import { GIZMO_PROFILE_SEED, LEGACY_GIZMO_STREAK_DAYS } from '../profile/gizmoSeed.ts';
 
 /** Days the streak starts with, so it picks up where the Gizmo streak left off. */
-export const STREAK_SEED_DAYS = 64;
+export const STREAK_SEED_DAYS = GIZMO_PROFILE_SEED.streakDays;
 
 /** `days` consecutive days ending the day before `anchor`; `days: 0` after a reset. */
 export interface StreakSeed {
   days: number;
+  bestDays?: number;
   anchor: string;
 }
 
@@ -15,12 +17,21 @@ const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 
 function parseSeed(raw: unknown): StreakSeed | undefined {
   if (!raw || typeof raw !== 'object') return undefined;
-  const { days, anchor } = raw as Partial<Record<keyof StreakSeed, unknown>>;
+  const { days, bestDays, anchor } = raw as Partial<Record<keyof StreakSeed, unknown>>;
   if (typeof days !== 'number' || !Number.isInteger(days) || days < 0 || days > 10_000) {
     return undefined;
   }
+  if (
+    bestDays !== undefined &&
+    (typeof bestDays !== 'number' ||
+      !Number.isInteger(bestDays) ||
+      bestDays < days ||
+      bestDays > 10_000)
+  ) {
+    return undefined;
+  }
   if (typeof anchor !== 'string' || !DAY_KEY.test(anchor)) return undefined;
-  return { days, anchor };
+  return { days, ...(bestDays !== undefined ? { bestDays } : {}), anchor };
 }
 
 export async function loadStreakSeed(db: AppDb): Promise<StreakSeed | undefined> {
@@ -46,15 +57,34 @@ export async function ensureStreakSeed(
   timeZone?: string,
 ): Promise<boolean> {
   return db.transaction('rw', db.settings, db.reviewLogs, async () => {
-    if ((await loadStreakSeed(db)) !== undefined) return false;
+    const existing = await loadStreakSeed(db);
+    if (existing !== undefined) {
+      if (existing.days === LEGACY_GIZMO_STREAK_DAYS && existing.bestDays === undefined) {
+        await setSetting(db, SETTING_KEYS.streakSeed, {
+          days: STREAK_SEED_DAYS,
+          bestDays: GIZMO_PROFILE_SEED.bestStreakDays,
+          anchor: dayKey(now, timeZone),
+        });
+        return true;
+      }
+      return false;
+    }
     const first = await db.reviewLogs.orderBy('reviewedAt').first();
     const anchor = dayKey(Math.min(now, first?.reviewedAt ?? now), timeZone);
-    await setSetting(db, SETTING_KEYS.streakSeed, { days: STREAK_SEED_DAYS, anchor });
+    await setSetting(db, SETTING_KEYS.streakSeed, {
+      days: STREAK_SEED_DAYS,
+      bestDays: GIZMO_PROFILE_SEED.bestStreakDays,
+      anchor,
+    });
     return true;
   });
 }
 
 /** Drops the starting days; real reviews keep counting. */
 export async function resetStreakSeed(db: AppDb, now: number, timeZone?: string): Promise<void> {
-  await setSetting(db, SETTING_KEYS.streakSeed, { days: 0, anchor: dayKey(now, timeZone) });
+  await setSetting(db, SETTING_KEYS.streakSeed, {
+    days: 0,
+    bestDays: 0,
+    anchor: dayKey(now, timeZone),
+  });
 }

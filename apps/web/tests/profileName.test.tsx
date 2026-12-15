@@ -46,6 +46,8 @@ describe('the name', () => {
       {
         streak: 12,
         bestStreak: 24,
+        level: 18,
+        xp: 201213,
         cards: 300,
         studied: 240,
         reviews: 456,

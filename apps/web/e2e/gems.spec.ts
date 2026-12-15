@@ -5,7 +5,7 @@ test('gems start at the Gizmo balance, buy power-ups and looks, and can be hidde
 }) => {
   await page.goto('/');
   const chip = page.getByTestId('gem-chip');
-  await expect(chip).toHaveAccessibleName('Gems: 494');
+  await expect(chip).toHaveAccessibleName('Gems: 3555');
 
   await page.getByTestId('streak-chip').click();
   await expect(page.getByTestId('streak-protection')).toContainText(
@@ -16,7 +16,7 @@ test('gems start at the Gizmo balance, buy power-ups and looks, and can be hidde
   await chip.click();
   await expect(page).toHaveURL(/\/gems$/);
   const balance = page.getByTestId('gem-balance');
-  await expect(balance).toHaveText('494');
+  await expect(balance).toHaveText('3,555');
   await expect(page.getByTestId('quest-answers')).toContainText('Answer 25 questions today');
 
   const spend = page.getByRole('dialog', { name: 'Spend gems?' });
@@ -24,13 +24,13 @@ test('gems start at the Gizmo balance, buy power-ups and looks, and can be hidde
   await spend.getByRole('button', { name: 'Spend' }).click();
   await expect(page.getByText('Bought: ×5 Hints')).toBeVisible();
   await expect(page.getByTestId('owned-hint')).toHaveText('You have: 5');
-  await expect(balance).toHaveText('419');
+  await expect(balance).toHaveText('3,480');
 
   await page.getByRole('button', { name: 'Buy Sunset for 400 gems' }).click();
   await spend.getByRole('button', { name: 'Spend' }).click();
   await expect(page.getByTestId('look-sunset')).toContainText('Owned');
-  await expect(balance).toHaveText('19');
-  await expect(page.getByRole('button', { name: 'Buy Lavender for 400 gems' })).toBeDisabled();
+  await expect(balance).toHaveText('3,080');
+  await expect(page.getByRole('button', { name: 'Buy Lavender for 400 gems' })).toBeEnabled();
 
   await page.goto('/settings');
   await expect(
@@ -61,7 +61,7 @@ test('the developer phrase adds gems, which unlock a locked mascot', async ({ pa
   await expect(dev).toBeHidden();
   await page.keyboard.type('studyfoxdev');
   await dev.getByRole('button', { name: /^Add 1,?000 gems$/ }).click();
-  await expect(page.getByTestId('gem-balance')).toHaveText(/^1,?494$/);
+  await expect(page.getByTestId('gem-balance')).toHaveText(/^4,?555$/);
 
   await page.getByRole('button', { name: 'Buy Rocket bunny for 400 gems' }).click();
   await page

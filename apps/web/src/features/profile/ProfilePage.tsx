@@ -14,6 +14,7 @@ import { loadProfileStats } from '../stats/stats.ts';
 import { StudyDeckButton } from '../decks/DeckNavigation.tsx';
 import { buildDeckTree, countsUnder, nodePath, studyPath } from '../decks/tree.ts';
 import { ProgressShareButton } from '../social/ProgressShareButton.tsx';
+import { formatNumber } from '../../lib/format.ts';
 
 const TABS = [
   { slug: 'stats', to: '/profile' },
@@ -86,6 +87,8 @@ function ProfileStatsTab() {
           value={t('stats.days', { count: stats.bestStreak })}
           testId="profile-best-streak"
         />
+        <Stat label={t('stats.level')} value={String(stats.level)} testId="profile-level" />
+        <Stat label={t('stats.xp')} value={formatNumber(stats.xp)} testId="profile-xp" />
         <Stat label={t('stats.cards')} value={String(stats.cards)} testId="profile-cards" />
         <Stat label={t('stats.studied')} value={String(stats.studied)} testId="profile-studied" />
         <Stat label={t('stats.reviews')} value={String(stats.reviews)} testId="profile-reviews" />

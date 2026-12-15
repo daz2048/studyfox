@@ -11,6 +11,8 @@
     "loading": "Loading stats…",
     "streak": "Day streak",
     "bestStreak": "Best streak",
+    "level": "Gizmo level",
+    "xp": "Gizmo XP",
     "days_one": "{{count}} day",
     "days_other": "{{count}} days",
     "cards": "Cards",

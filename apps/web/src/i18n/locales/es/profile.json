@@ -11,6 +11,8 @@
     "loading": "Cargando estadísticas…",
     "streak": "Racha de días",
     "bestStreak": "Mejor racha",
+    "level": "Nivel de Gizmo",
+    "xp": "XP de Gizmo",
     "days_one": "{{count}} día",
     "days_many": "{{count}} de días",
     "days_other": "{{count}} días",

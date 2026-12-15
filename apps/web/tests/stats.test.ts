@@ -179,16 +179,25 @@ describe('starting streak', () => {
   const tz = 'UTC';
   const now = at('2026-11-30T10:00:00Z');
 
-  it('writes 64 days ending the day before today when there are no reviews, once', async () => {
+  it('writes the live Gizmo streak ending the day before today, once', async () => {
     const db = freshDb();
     expect(await ensureStreakSeed(db, now, tz)).toBe(true);
-    expect(await loadStreakSeed(db)).toEqual({ days: STREAK_SEED_DAYS, anchor: '2026-11-30' });
+    expect(await loadStreakSeed(db)).toEqual({
+      days: STREAK_SEED_DAYS,
+      bestDays: 84,
+      anchor: '2026-11-30',
+    });
     expect(await ensureStreakSeed(db, now + DAY, tz)).toBe(false);
     expect((await loadStreakSeed(db))?.anchor).toBe('2026-11-30');
 
     const stats = await loadHomeStats(db, now, tz);
-    expect(stats).toMatchObject({ streak: 64, reviewedToday: false });
-    expect((await loadProfileStats(db, now, tz)).bestStreak).toBe(64);
+    expect(stats).toMatchObject({ streak: 78, reviewedToday: false });
+    expect(await loadProfileStats(db, now, tz)).toMatchObject({
+      bestStreak: 84,
+      reviews: 7061,
+      level: 18,
+      xp: 201213,
+    });
   });
 
   it('ends the day before the first review in the app and continues into it', async () => {
@@ -200,28 +209,50 @@ describe('starting streak', () => {
     ]);
     await ensureStreakSeed(db, now, tz);
     expect((await loadStreakSeed(db))?.anchor).toBe('2026-11-20');
-    // 64 seeded days, review on the 20th, gap until the 30th: the current streak is only today.
+    // 78 seeded days, review on the 20th, gap until the 30th: the current streak is only today.
     expect((await loadHomeStats(db, now, tz)).streak).toBe(1);
-    expect((await loadProfileStats(db, now, tz)).bestStreak).toBe(65);
+    expect((await loadProfileStats(db, now, tz)).bestStreak).toBe(84);
   });
 
   it('breaks like any streak when a day is missed', async () => {
     const db = freshDb();
     await ensureStreakSeed(db, now, tz);
-    expect((await loadHomeStats(db, now, tz)).streak).toBe(64);
+    expect((await loadHomeStats(db, now, tz)).streak).toBe(78);
     expect((await loadHomeStats(db, now + DAY, tz)).streak).toBe(0);
   });
 
-  it('adds real reviews on top and drops the 64 days on reset while real reviews still count', async () => {
+  it('adds real reviews on top and drops the seeded days on reset while real reviews still count', async () => {
     const db = freshDb();
     await ensureStreakSeed(db, now, tz);
     await db.reviewLogs.put(reviewLog('a', 'c', 'd', { reviewedAt: now }));
-    expect(await loadHomeStats(db, now, tz)).toMatchObject({ streak: 65, reviewedToday: true });
+    expect(await loadHomeStats(db, now, tz)).toMatchObject({ streak: 79, reviewedToday: true });
 
     await resetStreakSeed(db, now, tz);
     expect(await ensureStreakSeed(db, now, tz)).toBe(false);
     expect(await loadHomeStats(db, now, tz)).toMatchObject({ streak: 1, reviewedToday: true });
     expect((await loadProfileStats(db, now, tz)).bestStreak).toBe(1);
+  });
+
+  it('upgrades an old 64-day seed without reviving a reset one', async () => {
+    const db = freshDb();
+    await db.settings.put({
+      key: 'streak.seed',
+      value: { days: 64, anchor: '2026-11-01' },
+    });
+    expect(await ensureStreakSeed(db, now, tz)).toBe(true);
+    expect(await loadStreakSeed(db)).toEqual({
+      days: 78,
+      bestDays: 84,
+      anchor: '2026-11-30',
+    });
+
+    await resetStreakSeed(db, now, tz);
+    expect(await ensureStreakSeed(db, now, tz)).toBe(false);
+    expect(await loadStreakSeed(db)).toEqual({
+      days: 0,
+      bestDays: 0,
+      anchor: '2026-11-30',
+    });
   });
 
   it('lists the seeded days and ignores a malformed seed', async () => {

@@ -9,6 +9,7 @@ _2026-12-15 · PR #45_
 
 - Synced the public Polish, Psychology, Chemistry, and Biology decks with the live Gizmo profile.
 - Added 660 new cards and updated 24 changed cards across 612 discovered deck nodes.
+- Synced supported profile progress: a 78-day streak, 84-day best streak, 7,061 historical reviews, and 3,555 gems.
 - Added privacy-safe deck media collection and validation for large snapshot manifests.
 
 ## 0.43.0 — Analytics privacy proposal
