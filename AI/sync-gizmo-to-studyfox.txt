@@ -1,0 +1,163 @@
+COPILOT TASK: Sync my live Gizmo profile into Studyfox
+
+Work in this repository: /Users/panasid/git/studyfox
+
+Goal
+-----
+Create a fresh, reviewable synchronization of my own live gizmo.ai account into Studyfox.
+Update both:
+
+1. Deck-owned data: deck hierarchy, cards, supported materials, and referenced card media.
+2. Supported safe profile progress: current streak, best streak, historical reviews/cards
+   answered, gems/coins, XP, and level.
+
+Do not copy account details, email, phone number, credentials, social/friends data, chat
+messages, profile images, study-group data, request headers, cookies, tokens, billing data,
+or unrelated Gizmo UI/API responses.
+
+Required workflow
+-----------------
+1. Verify the current branch and worktree immediately. Never discard existing work.
+2. Read AGENTS.md and tools/gizmo-export/README.md before acting.
+3. Use the existing tools/gizmo-export workflow. Do not invent endpoints or selectors.
+4. Use the private Playwright browser profile under data/.browser-profile/. Ask me to log in
+   and complete 2FA if needed.
+5. Reconcile these root decks:
+   - 99834199 - A-level Polish
+   - 97636594 - A-level Psychology
+   - 97636555 - A-level Chemistry
+   - 97634365 - A-level Biology
+
+   First inspect the live My Decks page and confirm whether the IDs or root deck set changed.
+   Use the live set if it did.
+6. Capture recursively:
+   - deck details and subdecks
+   - each deck's Materials page
+   - each deck's All cards page
+   - pagination/scrolling until the response's expected direct card total is captured
+   - allowlisted deck/card media only
+7. Seed auto extraction with root deck URLs if the My Decks DOM/SPA does not reveal links.
+   Use the existing checkpoint/resume mechanism; do not restart a completed run.
+8. Keep the exporter read-only, single-threaded, and throttled:
+   - normal mode only observes requests
+   - use 2-4 second request delays unless the repository has a stricter setting
+   - stop immediately on 429, 403, CAPTCHA, challenge pages, auth expiry, or unstable connectivity
+   - resume from the checkpoint after a transient network failure
+9. Finalize the raw run with a valid yyyymmdd-hhmmss ID and manifest. Never construct a
+   "successful" run by hand.
+10. For every direct card page, compare expected direct-card count with captured unique
+    card_id values. There must be zero per-deck gaps.
+11. Download only images found in deck-owned endpoints. Exclude images from profile,
+    account, social, payment, presence, friends, rooms, and other non-deck responses.
+12. Create the dated source snapshot, diff it against the previous snapshot, download
+    allowlisted media, normalize, and verify the full bundle.
+13. Build and update imports_gizmo_ai/catalog.json and the generated public-deck loaders.
+14. Review the exact delta:
+    - added/changed/removed/unchanged source card IDs
+    - per-root app bundle card counts
+    - unmapped items
+    - missing media
+    - duplicate cards
+    - empty/folder-like decks versus missing card payloads
+15. Update supported Studyfox profile seed values only when the matching Gizmo fields are
+    observed and clearly identified:
+    - streak.length
+    - streak.best_length
+    - total_cards_answered
+    - coins
+    - total_xp
+    - level
+
+    Preserve a user's local reset, purchases, local review logs, wallet uses, and spending.
+    Upgrade a prior generated seed only once. Do not import Gizmo profile identity or history.
+16. Do not change an ExportBundle schema unless the task truly requires it. Prefer existing
+    app-supported settings and the existing one-time seed pattern.
+17. Add or update focused tests only for behavior changed by this sync. Update documentation
+    and the PR release note when repository conventions require it.
+18. Run the smallest relevant tests first, then npm run verify. State explicitly if full
+    smoke/browser checks were not run.
+19. Inspect git diff, git status, and the staged/committed paths for secrets. Confirm that
+    data/.browser-profile, data/.run, data/raw, credentials, auth headers, cookies, and
+    tokens are ignored and absent.
+20. Never commit, push, merge, or post a PR comment without my explicit authorization.
+
+Stop conditions
+---------------
+Stop and ask me instead of guessing if:
+
+- Gizmo is not authenticated or the private browser needs 2FA.
+- A live route/shape differs from docs/recon/network-shapes.md.
+- Card totals do not equal unique captured card IDs for any deck.
+- The exporter wants to download a new or unreviewed media host.
+- A response appears to contain account/social/profile identity beyond the six allowlisted
+  progress fields above.
+- Snapshot verification, redaction checks, tests, or npm run verify fails.
+- A Gizmo request is rate-limited or challenged.
+
+Useful commands
+---------------
+From the repository root:
+
+npm run export:login
+npm run export:recon
+npm run export:run -- --mode auto --dry-run
+npm run export:run -- --mode auto --resume <run-id>
+npm run export:media -- --run <run-id>
+npm run cli -w @julia-studyfox/gizmo-export -- snapshot create --run <run-id> --root <id> ...
+npm run export:normalize -- --run <run-id>
+npm run export:verify -- --bundle <bundle-or-latest> --min-cards 3000
+npm run cli -w @julia-studyfox/gizmo-export -- snapshot diff <previous-id> <current-id>
+npm run cli -w @julia-studyfox/gizmo-export -- catalog build --bundle <bundle> --snapshot <id> --root <id> ...
+npm run verify
+
+Evidence to report back
+-----------------------
+Report:
+
+- branch and commit/PR status
+- live versus previous root-deck card counts
+- added, removed, changed, and unchanged source card counts
+- expected versus captured direct-card totals and number of gaps
+- unmapped items and missing media
+- profile progress values captured and imported
+- tests and verification run
+- any skipped checks
+- exact files changed
+- no private/auth files were included
+
+MODEL AND COPILOT SETTINGS RECOMMENDATION
+=========================================
+
+Default choice for this task:
+
+- Model: a fast coding model such as MAI Code 2 Flash, Claude Sonnet, or equivalent.
+- Reasoning effort: medium/default.
+- Context: only this repository. Do not attach the raw snapshot, full browser logs, or
+  thousands of generated JSON files; let Copilot search targeted paths as needed.
+- Terminal: allow read-only inspection and normal npm/git commands, but require approval
+  for commit, push, merge, PR creation, PR comments, and destructive commands.
+- Browser: allow the already authenticated local tab/private Playwright profile. Do not ask
+  for passwords in chat.
+- Output: concise progress updates and a final evidence summary.
+
+Use a stronger coding model (MAI Code 2, GPT Codex-class, or equivalent) when:
+
+- the Gizmo payload shape changed
+- the exporter mapper needs code changes
+- generated schemas or migrations are affected
+- snapshot diffs conflict with existing local data
+- privacy/redaction or deduplication logic must be reviewed
+- tests reveal a non-trivial bug
+
+Use high/x-high reasoning only for a concrete failure or schema change. It is usually
+wasteful for scraping, formatting, or generated-file updates. Avoid enabling maximum
+reasoning for the whole run.
+
+Prefer background agents only for independent, bounded checks such as:
+
+- reviewing generated data for secrets/privacy
+- checking a test failure unrelated to the active implementation
+- reviewing a large final diff
+
+Do not delegate the main capture trace to multiple agents: one agent should maintain the
+run/checkpoint and raw-response context end to end.
