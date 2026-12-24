@@ -85,7 +85,9 @@
       "bringBackHint": "Leurs révisions passées comptent toujours dans vos statistiques. Leur planification provient du fichier ; les cartes qui n’en ont pas repartent comme nouvelles."
     },
     "restoresSettings": "Les paramètres d’étude enregistrés dans ce fichier sont également restaurés.",
-    "importFailed": "L’importation a échoué et rien n’a été modifié : {{message}}"
+    "importFailed": "L’importation a échoué et rien n’a été modifié : {{message}}",
+    "replaceWithoutSafetyCopy": "Remplacer sans copie de sécurité",
+    "safetyNote": "Une copie de sécurité de vos données actuelles est enregistrée d’abord, pour pouvoir annuler dans les Réglages."
   },
   "toast": {
     "restored": "Restauration effectuée : {{decks}} et {{cards}}",
@@ -188,6 +190,23 @@
       "bundleChanged": "Fichier de cartes modifié : {{name}} ({{decks}}, {{cards}}).",
       "backupAdded": "Fichier de sauvegarde ajouté : {{name}} ({{decks}}, {{cards}}).",
       "backupChanged": "Fichier de sauvegarde modifié : {{name}} ({{decks}}, {{cards}})."
+    }
+  },
+  "safety": {
+    "title": "Copies de sécurité",
+    "help": "Avant une restauration ou « Supprimer toutes les données », une copie de vos cartes, de votre historique et de vos images est enregistrée dans ce navigateur. Les 3 dernières sont conservées. « Effacer les données du site » les supprime aussi : gardez donc votre propre fichier de sauvegarde.",
+    "none": "Aucune copie de sécurité pour l’instant.",
+    "itemRestore": "{{when}} : avant une restauration ({{decks}}, {{cards}})",
+    "itemDelete": "{{when}} : avant la suppression de toutes les données ({{decks}}, {{cards}})",
+    "restore": "Restaurer cette copie",
+    "restoreAnyway": "Restaurer sans copie de sécurité",
+    "restored": "{{decks}} et {{cards}} restaurés depuis une copie de sécurité",
+    "confirmTitle": "Restaurer cette copie de sécurité ?",
+    "confirmBody": "Cela remplace tout le contenu de votre bibliothèque par la copie du {{when}}. Une nouvelle copie de sécurité de ce qui s’y trouve maintenant est enregistrée d’abord, pour pouvoir revenir en arrière.",
+    "errors": {
+      "unavailable": "Ce navigateur n’a pas de stockage de fichiers privé : aucune copie de sécurité ne peut être enregistrée. Continuez seulement si vous avez un fichier de sauvegarde.",
+      "failed": "La copie de sécurité n’a pas pu être enregistrée ({{detail}}). Continuez seulement si vous avez un fichier de sauvegarde.",
+      "unreadable": "Cette copie de sécurité est introuvable ou endommagée ({{detail}})."
     }
   }
 }

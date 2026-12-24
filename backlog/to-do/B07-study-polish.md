@@ -2,12 +2,11 @@
 
 **Status:** To do · **Priority:** P2 · **Size:** S–M · **Depends on:** none · **Related:** [B6](B06-practice-test-without-ai.md)
 
-Small study-quality wins that need no AI. Nothing here is built yet; `starred` exists on cards but no study scope uses it.
+Small study-quality wins that need no AI. Hints are built (see below); hiding options and study scope are not, and `starred` exists on cards but no study scope uses it.
 
-- **Hints** ("What are Hints?", 15504721). Gizmo reveals the **first letter** of a typing answer, or **removes one wrong option** from a
-  multiple choice question. It needs no AI; Gizmo sells hints for coins, which we do not have. Suggested: a free Hint button on typing and
-  multiple choice questions, with a hint capping the rating at Hard so it cannot inflate the schedule. Where: `QuestionPanel.tsx`
-  (`TypingPanel`, `ChoicePanel`) and `judge()`.
+- **Hints** ("What are Hints?", 15504721). **Built in [B24](../partially-done/B24-gizmo-gamification.md):** a Hint button on typing, multiple choice,
+  multi-select, order and match questions (`features/study/hints.ts`), paid for in gems from the shop. Gizmo reveals the first letter of a typing
+  answer or removes one wrong option; nothing here needs AI.
 - **Hide options initially** ("Can I change the questions I'm asked when quizzing?", 13015455). Hides multiple choice options until you
   tap, so you try recall first. A toggle in the same Style panel and in Settings.
 - **Study scope** ("What are Study Paths?", 16884622; Learn deck offers the entire deck, one part, or only due cards). Local

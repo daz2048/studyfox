@@ -130,7 +130,8 @@ Images are not in git: they live in IndexedDB and in `data/media/` (gitignored),
 normal machine backup.
 
 Backups are manual today. In Chrome and Edge the save dialog's file is read back and checked before it counts; a plain download (Firefox,
-Safari) cannot be checked. Automatic, verified backups to a folder, a safety copy before every restore, and a restore assistant are planned as
+Safari) cannot be checked. Before a replace-restore or "Delete all data", the app saves a verified safety copy inside the browser (the last 3 are kept,
+and Settings can undo from them); "Clear site data" deletes them too. Automatic, verified backups to a folder and a restore assistant are planned as
 [B12](backlog/partially-done/B12-automatic-backups-and-restore-safety.md); do that before relying on the app for real data.
 
 ## Status

@@ -291,6 +291,7 @@ export const AREAS: Record<string, Area> = {
       'importExport',
       'backupBanner',
       'backupSet',
+      'safetyCopies',
       'publicDecks',
       'importFormats',
       'exportFormats',

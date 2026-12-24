@@ -251,9 +251,12 @@ const withFileName = (set: BackupSet, fileName: string): BackupSet => ({
 });
 
 /** Throws unless the stored text is exactly what was written and still passes the restore checks. */
-async function verifyStored(stored: string, set: BackupSet): Promise<void> {
+export async function verifyStored(
+  stored: string,
+  expected: { bytes: number; sha256: string },
+): Promise<void> {
   const bytes = utf8Bytes(stored);
-  if (bytes.length !== set.bytes || (await sha256Hex(bytes)) !== set.sha256) {
+  if (bytes.length !== expected.bytes || (await sha256Hex(bytes)) !== expected.sha256) {
     throw new BackupError(
       'checksum',
       `read back ${bytes.length} bytes that do not match the backup`,
@@ -349,6 +352,9 @@ async function recordError(db: AppDb, at: number, error: unknown): Promise<void>
   await setSetting(db, SETTING_KEYS.backupLastError, record).catch(() => {});
 }
 
+/** Safety copies live in a place "Clear site data" also empties, so they never count as the user's backup. */
+const tracksHealth = (reason: BackupReason): boolean => reason === 'manual' || reason === 'auto';
+
 export interface BackupResult {
   /** `unchanged`: the newest set in the sink already holds this data, so nothing was written. */
   status: SaveKind | 'unchanged';
@@ -365,9 +371,10 @@ async function writeBackup(
   opts: BackupOptions,
 ): Promise<BackupResult> {
   const installId = await backupInstallId(db);
+  const reason = opts.reason ?? 'manual';
   let set = await buildBackupSet(await buildBackupBundle(db, { ...opts, now }), {
     now,
-    reason: opts.reason ?? 'manual',
+    reason,
     installId,
     appVersion: buildInfo.version,
   });
@@ -376,12 +383,14 @@ async function writeBackup(
   if (sink.keepsSets) {
     const newest = (await listBackupSets(sink))[0];
     if (newest?.manifest.contentHash === set.contentHash) {
-      await db.transaction('rw', db.settings, async () => {
-        await setSetting(db, SETTING_KEYS.backupLastCheckedAt, now);
-        await setSetting(db, SETTING_KEYS.backupLastVerifiedAt, newest.manifest.verified.at);
-        await setSetting(db, SETTING_KEYS.backupLastContentHash, newest.manifest.contentHash);
-        await setSetting(db, SETTING_KEYS.lastBackupAt, newest.manifest.verified.at);
-      });
+      if (tracksHealth(reason)) {
+        await db.transaction('rw', db.settings, async () => {
+          await setSetting(db, SETTING_KEYS.backupLastCheckedAt, now);
+          await setSetting(db, SETTING_KEYS.backupLastVerifiedAt, newest.manifest.verified.at);
+          await setSetting(db, SETTING_KEYS.backupLastContentHash, newest.manifest.contentHash);
+          await setSetting(db, SETTING_KEYS.lastBackupAt, newest.manifest.verified.at);
+        });
+      }
       return { status: 'unchanged', fileName: newest.manifest.bundle.file, verified: true, counts };
     }
     set = withFileName(set, await freeFileName(sink, set.fileName));
@@ -412,14 +421,16 @@ async function writeBackup(
     throw e;
   }
 
-  await db.transaction('rw', db.settings, async () => {
-    await setSetting(db, SETTING_KEYS.lastBackupAt, now);
-    if (verified) {
-      await setSetting(db, SETTING_KEYS.backupLastVerifiedAt, now);
-      await setSetting(db, SETTING_KEYS.backupLastContentHash, set.contentHash);
-    }
-    await db.settings.delete(SETTING_KEYS.backupLastError);
-  });
+  if (tracksHealth(reason)) {
+    await db.transaction('rw', db.settings, async () => {
+      await setSetting(db, SETTING_KEYS.lastBackupAt, now);
+      if (verified) {
+        await setSetting(db, SETTING_KEYS.backupLastVerifiedAt, now);
+        await setSetting(db, SETTING_KEYS.backupLastContentHash, set.contentHash);
+      }
+      await db.settings.delete(SETTING_KEYS.backupLastError);
+    });
+  }
   if (sink.keepsSets) await prune(sink, installId, now);
   return { status, fileName: set.fileName, verified, counts };
 }
@@ -433,11 +444,12 @@ async function writeBackup(
  */
 export async function createBackup(db: AppDb, opts: BackupOptions = {}): Promise<BackupResult> {
   const now = opts.now ?? Date.now();
+  const tracked = tracksHealth(opts.reason ?? 'manual');
   try {
-    await setSetting(db, SETTING_KEYS.backupLastAttemptAt, now);
+    if (tracked) await setSetting(db, SETTING_KEYS.backupLastAttemptAt, now);
     return await writeBackup(db, opts.sink ?? manualBackupSink(), now, opts);
   } catch (e) {
-    await recordError(db, now, e);
+    if (tracked) await recordError(db, now, e);
     throw e;
   }
 }

@@ -102,15 +102,15 @@ Production hosting or a public server; restarting on source edits that Vite alre
 
 ## Progress log
 
-| Slice | Status | Date       | PR / note                               |
-| ----- | ------ | ---------- | --------------------------------------- |
-| V1    | built  | 2026-11-30 | working tree, awaiting review and merge |
-| V2    | built  | 2026-11-30 | working tree                            |
-| V3    | built  | 2026-11-30 | working tree                            |
-| V4    | built  | 2026-11-30 | working tree                            |
-| V5    | built  | 2026-11-30 | working tree                            |
-| V6    | built  | 2026-11-30 | working tree                            |
-| V7    | open   |            |                                         |
-| V8    | open   |            |                                         |
-| V9    | open   |            | after B13 I1                            |
-| V10   | open   |            |                                         |
+| Slice | Status | Date       | PR / note       |
+| ----- | ------ | ---------- | --------------- |
+| V1    | built  | 2026-11-30 | merged (PR #8)  |
+| V2    | built  | 2026-11-30 | merged (PR #8)  |
+| V3    | built  | 2026-11-30 | merged (PR #8)  |
+| V4    | built  | 2026-11-30 | merged (PR #8)  |
+| V5    | built  | 2026-11-30 | merged (PR #8)  |
+| V6    | built  | 2026-11-30 | merged (PR #8)  |
+| V7    | built  | 2026-11-30 | merged (PR #20) |
+| V8    | open   |            |                 |
+| V9    | open   |            | after B13 I1    |
+| V10   | open   |            |                 |

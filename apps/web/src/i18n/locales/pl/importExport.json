@@ -89,7 +89,9 @@
       "bringBackHint": "Ich dotychczasowe powtórki nadal liczą się w statystykach. Ich harmonogram pochodzi z pliku, więc fiszki bez harmonogramu zaczynają jako nowe."
     },
     "restoresSettings": "Ustawienia nauki zapisane w tym pliku też zostaną przywrócone.",
-    "importFailed": "Import się nie udał i nic nie zostało zmienione: {{message}}"
+    "importFailed": "Import się nie udał i nic nie zostało zmienione: {{message}}",
+    "replaceWithoutSafetyCopy": "Zastąp bez kopii bezpieczeństwa",
+    "safetyNote": "Najpierw zapisywana jest kopia bezpieczeństwa bieżących danych, więc możesz to cofnąć w Ustawieniach."
   },
   "toast": {
     "restored": "Przywrócono: {{decks}} i {{cards}}",
@@ -194,6 +196,23 @@
       "bundleChanged": "Zmieniono plik z fiszkami: {{name}} ({{decks}}, {{cards}}).",
       "backupAdded": "Dodano plik kopii zapasowej: {{name}} ({{decks}}, {{cards}}).",
       "backupChanged": "Zmieniono plik kopii zapasowej: {{name}} ({{decks}}, {{cards}})."
+    }
+  },
+  "safety": {
+    "title": "Kopie bezpieczeństwa",
+    "help": "Przed przywróceniem lub „Usuń wszystkie dane” w tej przeglądarce zapisywana jest kopia fiszek, historii i obrazów. Przechowywane są 3 ostatnie. „Wyczyść dane witryny” usuwa je również, więc miej też własny plik kopii zapasowej.",
+    "none": "Nie ma jeszcze kopii bezpieczeństwa.",
+    "itemRestore": "{{when}}: przed przywróceniem ({{decks}}, {{cards}})",
+    "itemDelete": "{{when}}: przed usunięciem wszystkich danych ({{decks}}, {{cards}})",
+    "restore": "Przywróć tę kopię",
+    "restoreAnyway": "Przywróć bez kopii bezpieczeństwa",
+    "restored": "Przywrócono z kopii bezpieczeństwa: {{decks}} i {{cards}}",
+    "confirmTitle": "Przywrócić tę kopię bezpieczeństwa?",
+    "confirmBody": "To zastąpi całą zawartość biblioteki kopią z {{when}}. Najpierw zapisywana jest nowa kopia bezpieczeństwa tego, co jest teraz, więc możesz wrócić.",
+    "errors": {
+      "unavailable": "Ta przeglądarka nie ma prywatnej pamięci plików, więc nie można zapisać kopii bezpieczeństwa. Kontynuuj tylko wtedy, gdy masz plik kopii zapasowej.",
+      "failed": "Nie udało się zapisać kopii bezpieczeństwa ({{detail}}). Kontynuuj tylko wtedy, gdy masz plik kopii zapasowej.",
+      "unreadable": "Ta kopia bezpieczeństwa nie istnieje lub jest uszkodzona ({{detail}})."
     }
   }
 }

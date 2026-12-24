@@ -1,6 +1,6 @@
 # B20 — Choosable home-page mascots: built-in folder and your own uploads
 
-**Status:** Done (awaiting commit and PR) · **Priority:** P3 · **Size:** M · **Depends on:** none · **Related:**
+**Status:** Done (PR #16) · **Priority:** P3 · **Size:** M · **Depends on:** none · **Related:**
 [B15](../partially-done/B15-themes-and-weather-scenery.md) (motion setting; mascots already honour `prefers-reduced-motion`)
 
 **Delivered:** 2026-11-30, in the working tree; to be committed with the user's approval.

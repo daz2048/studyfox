@@ -1,10 +1,10 @@
 # B11 — Test tiers and full smoke gate
 
-**Status:** Partially done (T0–T6, T8 and T10 implemented; the T7 browser-scale budget remains) · **Priority:** P1 · **Size:** L · **Depends on:** none · **Related:** [B17](B17-github-actions-ci.md), [B10](../to-do/B10-native-windows-support.md), [B12](B12-automatic-backups-and-restore-safety.md)
+**Status:** Partially done (T0–T6, T8 and T10 implemented; the T7 browser-scale budget remains) · **Priority:** P1 · **Size:** L · **Depends on:** none · **Related:** [B17](../done/B17-github-actions-ci.md), [B10](../to-do/B10-native-windows-support.md), [B12](B12-automatic-backups-and-restore-safety.md)
 
 - **Goal:** a quick test loop while developing and a full smoke gate run once before a PR (the `daz-dariamin` `smoke` pattern: named
   stages, profiles and a result marker tied to the exact worktree). GitHub Actions consume the same inventory in
-  [B17](B17-github-actions-ci.md). Full design, stage inventory and area map: [08-test-plan.md](../../docs/08-test-plan.md). Read it
+  [B17](../done/B17-github-actions-ci.md). Full design, stage inventory and area map: [08-test-plan.md](../../docs/08-test-plan.md). Read it
   before starting; this entry is the pick-up summary.
 - **Why:** as of 2026-11-29 there are 299 unit tests, one Chromium e2e on the dev server, no CI, no pre-PR gate, and nothing that automatically
   enforces the AGENTS.md rules (bundle version bump, no network, privacy paths, sanitised content). `npm run verify` is about 25 s, but the web
@@ -19,7 +19,7 @@
 - **Slices (details, exit evidence and order in the plan):**
   - **T0–T5** are complete · **T6** now includes `persistence`, `rescue-to-app` and serious/critical `a11y` checks · **T7** cross-browser data/import/weather checks are green; the
     real-browser 2,200-card budget remains · **T8** now provides `npm run smoke`, `script.start` and `npm run smoke:check` with exact-worktree evidence (no `./smoke` wrapper yet) · **T10** enforces measured web coverage floors.
-  - T1 is owned by [B17](B17-github-actions-ci.md). T9 scheduled smoke is intentionally not planned.
+  - T1 is owned by [B17](../done/B17-github-actions-ci.md). T9 scheduled smoke is intentionally not planned.
 - **Accept:** the plan's acceptance checklist; in short, `npm run t` under 10 s, a clean-tree `npm run smoke` passes and `smoke:check` ties it
   to that tree, each new guard is shown to fail once when the rule is broken, and `npm run verify` stays green throughout.
 - **Blocked by:** nothing. Workflow files are tracked separately in B17 because they are denied to Copilot by org content policy.

@@ -3,6 +3,7 @@ import { highlightsOf, type Card } from '@julia-studyfox/core';
 import {
   FIXTURE_PATH,
   fixtureBundle,
+  importBundleThroughUi,
   openDeck,
   readBundle,
   readCounts,
@@ -408,4 +409,38 @@ test('author native card types, study them, and restore their backup', async ({ 
   const restored = readBundle(restoredPath);
   expect(restored.cards).toEqual(backup.cards);
   expect(restored.reviewLogs).toEqual(backup.reviewLogs);
+});
+
+test('Delete all data leaves a safety copy that undoes it, and a replace-restore offers one', async ({
+  page,
+}) => {
+  await importBundleThroughUi(page);
+  const before = await readCounts(page);
+  await expect(page.getByTestId('safety-empty')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Delete all data…' }).click();
+  const danger = page.getByRole('dialog', { name: 'Delete all data?' });
+  await danger.getByLabel('Type DELETE to confirm').fill('DELETE');
+  await danger.getByRole('button', { name: 'Delete everything' }).click();
+  await expect(danger).toBeHidden();
+  await expect(page.getByTestId('count-cards')).toHaveText('0');
+
+  const copies = page.getByTestId('safety-copies').getByRole('listitem');
+  await expect(copies).toHaveCount(1);
+  await expect(copies.first()).toContainText('before deleting all data');
+  await copies.first().getByRole('button', { name: 'Restore this copy' }).click();
+  const confirm = page.getByRole('dialog', { name: 'Restore this safety copy?' });
+  await confirm.getByRole('button', { name: 'Restore this copy' }).click();
+  await expect(confirm).toBeHidden();
+  await expect(page.getByTestId('count-cards')).toHaveText(String(before.cards));
+  expect(await readCounts(page)).toEqual(before);
+
+  await page.getByTestId('restore-input').setInputFiles(FIXTURE_PATH);
+  const restore = page.getByRole('dialog', { name: 'Restore from backup' });
+  await expect(restore.getByTestId('safety-note')).toBeVisible();
+  await restore.getByRole('button', { name: 'Replace all data' }).click();
+  await expect(restore).toBeHidden();
+  await expect(page.getByTestId('count-cards')).toHaveText(String(before.cards));
+  // The library already matched the newest copy, so no second copy of the same data was written.
+  await expect(copies).toHaveCount(1);
 });

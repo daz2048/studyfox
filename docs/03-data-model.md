@@ -146,9 +146,10 @@ parsed and integrity-checked. A set without a valid manifest is not considered r
 contract and Dexie schema ([ADR 0011](adr/0011-backup-and-interchange-formats.md)).
 
 The manifest records the schema, format version, exported timestamp, bundle SHA-256, bundle size, source, and the backup set's location
-kind. A set sink that retains whole sets—such as a future OPFS safety-copy sink or linked-folder sink—keeps retained generations; downloaded
-and save-dialog exports keep the bundle/sidecar behavior described by their sink. PR 32 implements the core and manual sink behavior,
-not OPFS or linked-folder backups.
+kind. A set sink that retains whole sets keeps retained generations; downloaded and save-dialog exports keep the bundle/sidecar behavior
+described by their sink. PR 32 implements the core and manual sink behavior. Safety copies are sets written to a private OPFS directory
+(`safety-copies`, images included) before a replace-restore or Delete all data, with reason `pre-restore` or `pre-delete`; the newest 3 are kept
+and they never touch `lastBackupAt` or the verified-backup evidence, because "Clear site data" empties OPFS too. A linked-folder sink is not built yet.
 
 ## Importing from other formats
 

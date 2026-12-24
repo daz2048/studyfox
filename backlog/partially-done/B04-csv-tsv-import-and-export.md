@@ -1,6 +1,6 @@
 # B4 — CSV/TSV import (Quizlet/Anki text) and CSV export
 
-**Status:** Partially done (built, awaiting your check in a real Anki and a decision on the open item) · **Priority:** P2 · **Size:** M · **Depends on:** none · **Related:** [B14](B14-anki-package-apkg.md), [B12](B12-automatic-backups-and-restore-safety.md), [B3](../to-do/B03-print-pdf.md)
+**Status:** Partially done (built in PR #27, awaiting your check in a real Anki and a decision on the open item) · **Priority:** P2 · **Size:** M · **Depends on:** none · **Related:** [B14](B14-anki-package-apkg.md), [B12](B12-automatic-backups-and-restore-safety.md), [B3](../to-do/B03-print-pdf.md)
 
 This is the cheap, no-dependency Anki bridge. It is **interchange, not backup**: the native `ExportBundle` JSON stays the only format that
 restores everything (decision and reasons: [B12](B12-automatic-backups-and-restore-safety.md#decision-which-formats)).
@@ -59,8 +59,8 @@ package side and [03-data-model.md](../../docs/03-data-model.md#importing-from-o
 
 ## Progress log
 
-| Slice                                | Status | Date       | PR / note   |
-| ------------------------------------ | ------ | ---------- | ----------- |
-| Core parsers, HTML and cloze mapping | built  | 2026-11-30 | awaiting PR |
-| Text import UI, Paste dialog         | built  | 2026-11-30 | awaiting PR |
-| Export: Anki text and CSV            | built  | 2026-11-30 | awaiting PR |
+| Slice                                | Status | Date       | PR / note |
+| ------------------------------------ | ------ | ---------- | --------- |
+| Core parsers, HTML and cloze mapping | built  | 2026-11-30 | PR #27    |
+| Text import UI, Paste dialog         | built  | 2026-11-30 | PR #27    |
+| Export: Anki text and CSV            | built  | 2026-11-30 | PR #27    |

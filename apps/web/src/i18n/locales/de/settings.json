@@ -167,7 +167,8 @@
     "dialogTitle": "Alle Daten löschen?",
     "cancel": "Abbrechen",
     "confirmButton": "Alles löschen",
-    "warning": "Das lässt sich nicht rückgängig machen. Stelle sicher, dass du eine Sicherung hast, aus der du wiederherstellen kannst, und gib dann zur Bestätigung <0>DELETE</0> ein.",
+    "warning": "Zuerst wird eine Sicherheitskopie gespeichert (siehe Einstellungen, Sicherheitskopien), aber „Websitedaten löschen“ entfernt sie. Stelle daher sicher, dass du eine Sicherung hast, aus der du wiederherstellen kannst. Gib zur Bestätigung <0>DELETE</0> ein.",
+    "deleteWithoutSafetyCopy": "Ohne Sicherheitskopie löschen",
     "typeLabel": "Gib DELETE zur Bestätigung ein",
     "deleted": "Alle Daten gelöscht"
   },

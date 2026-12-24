@@ -174,7 +174,8 @@
     "dialogTitle": "¿Eliminar todos los datos?",
     "cancel": "Cancelar",
     "confirmButton": "Eliminar todo",
-    "warning": "Esta acción no se puede deshacer. Asegúrate de tener una copia de seguridad desde la que restaurar y luego escribe <0>DELETE</0> para confirmar.",
+    "warning": "Antes se guarda una copia de emergencia (consulta Ajustes, Copias de seguridad de emergencia), pero «Borrar datos del sitio» la elimina, así que asegúrate de tener una copia de seguridad desde la que restaurar. Escribe <0>DELETE</0> para confirmar.",
+    "deleteWithoutSafetyCopy": "Eliminar sin copia de emergencia",
     "typeLabel": "Escribe DELETE para confirmar",
     "deleted": "Todos los datos se han eliminado"
   },
