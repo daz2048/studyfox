@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createDeck, setSetting, SETTING_KEYS } from '../src/db/index.ts';
-import type { FolderState } from '../src/features/importExport/backupFolder.ts';
+import { createDeck, getSetting, setSetting, SETTING_KEYS } from '../src/db/index.ts';
+import { BackupFolderError, type FolderState } from '../src/features/importExport/backupFolder.ts';
 import { BackupBanner } from '../src/features/importExport/BackupBanner.tsx';
 import { BackupFolderCard } from '../src/features/importExport/BackupFolderCard.tsx';
 import type { FolderHandle } from '../src/lib/fileAccess.ts';
@@ -13,6 +13,7 @@ const folder = vi.hoisted(() => ({
   state: undefined as unknown,
   reconnect: vi.fn(async () => {}),
   store: { get: vi.fn(), set: vi.fn(), clear: vi.fn(async () => {}) },
+  resolve: vi.fn(async (): Promise<unknown> => null),
 }));
 vi.mock('../src/features/importExport/useBackupFolder.ts', () => ({
   useBackupFolder: () => ({
@@ -20,6 +21,10 @@ vi.mock('../src/features/importExport/useBackupFolder.ts', () => ({
     store: folder.store,
     reconnect: folder.reconnect,
   }),
+}));
+vi.mock('../src/features/importExport/backupFolder.ts', async (original) => ({
+  ...(await original<object>()),
+  resolveFolderSink: folder.resolve,
 }));
 
 const handle = { kind: 'directory', name: 'data' } as unknown as FolderHandle;
@@ -79,6 +84,24 @@ describe('<BackupBanner> with a linked folder', () => {
     await setSetting(db, SETTING_KEYS.lastBackupAt, Date.now() - 8 * 86_400_000);
     expect((await screen.findByTestId('backup-banner')).textContent).toMatch(/over a week old/i);
     expect(screen.getByRole('button', { name: 'Back up now' })).toBeTruthy();
+  });
+
+  it('records a refused folder permission as a failed backup', async () => {
+    setState({ status: 'ready', name: 'data', handle });
+    folder.resolve.mockRejectedValueOnce(new BackupFolderError('permission', 'data'));
+    const db = await dbWithDeck(false);
+    await setSetting(db, SETTING_KEYS.lastBackupAt, Date.now() - 8 * 86_400_000);
+    renderWithApp(<BackupBanner />, { db });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Back up now' }));
+
+    expect(await screen.findByText(/Backup failed: .*permission.*“data”/)).toBeTruthy();
+    expect(await getSetting(db, SETTING_KEYS.backupLastError, null)).toMatchObject({
+      message: 'backup folder permission: data',
+    });
+    expect(await getSetting(db, SETTING_KEYS.backupLastAttemptAt, null)).toEqual(
+      expect.any(Number),
+    );
   });
 });
 

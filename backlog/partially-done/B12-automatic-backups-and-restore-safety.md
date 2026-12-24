@@ -388,6 +388,11 @@ Each slice is one PR. Sizes: S a few files, M a feature with UI and tests. Prior
   Manifests now land in `data/backups/`, so three consumers learned about them: the dev service ignores `*.manifest.json`, `guard.data-valid` checks
   them with `parseBackupManifest` instead of as bundles, and the `start-gizmo.sh` "latest backup" line skips them. Known side effect: under
   `./start-gizmo.sh` the dev service still announces a bundle the app has just written ("Backup file added"); B13 I1 owns that.
+  After review: every backup to a sink that keeps sets (the folder and OPFS safety copies) runs inside the Web Lock `studyfox:backup` (an
+  in-page queue where the browser has none), so two tabs never pick the same file name or clean up each other's set; the save dialog is not
+  locked. "Unchanged" now re-reads the newest set's bundle and checks its size, checksum and restore rules; a damaged or missing bundle gets a
+  fresh set under a new name, beside the damaged one. A refused folder permission is recorded in `backup.lastAttemptAt` and
+  `backup.lastError` like any other failed backup (`recordBackupFailure`), and `guard.data-valid` scans manifests for tokens as it does bundles.
 - **Not in S3:** the "last attempt failed" banner state (S5, with the automatic triggers; a manual failure already shows a toast and records
   `backup.lastError`), images next to the bundle (S4), listing and restoring from the folder (S6).
 
@@ -405,7 +410,7 @@ Each slice is one PR. Sizes: S a few files, M a feature with UI and tests. Prior
 
 - **Depends on:** S3 (and S4 so an automatic set is complete).
 - **Where:** a `useAutoBackup()` hook mounted next to `ensurePersistenceRequested` in [App.tsx](../../apps/web/src/App.tsx); a hook point at the
-  study summary; Web Locks single flight; backoff; Settings: automatic on/off and interval (1 h, 1 day default, 1 week).
+  study summary; Web Locks single flight (the `studyfox:backup` lock already exists since S3); backoff; Settings: automatic on/off and interval (1 h, 1 day default, 1 week).
 - **Accept:** with a fake clock, start-up after 25 h writes exactly one set; two tabs write one; unchanged data writes nothing and only moves
   "last checked"; failures back off and show the reason; finishing a session triggers a backup; a `needs-permission` state pauses it and shows the banner.
 - **Tests:** unit with injected clock and lock; Playwright `page.clock` for the 24 h case.

@@ -8,7 +8,13 @@ import { useToast } from '../../components/Toast.tsx';
 import { getSetting, setSetting, SETTING_KEYS } from '../../db/repositories/settings.ts';
 import { formatDateTime } from '../../lib/format.ts';
 import { useTick } from '../../lib/hooks.ts';
-import { backupErrorMessage, backupStatus, createBackup, hasWorkWorthBackingUp } from './backup.ts';
+import {
+  backupErrorMessage,
+  backupStatus,
+  createBackup,
+  hasWorkWorthBackingUp,
+  recordBackupFailure,
+} from './backup.ts';
 import { notifyFolderChanged, resolveFolderSink, settingsHandleStore } from './backupFolder.ts';
 import { describeCounts } from './describeCounts.ts';
 import { useBackupFolder } from './useBackupFolder.ts';
@@ -42,7 +48,13 @@ export function useBackupAction() {
     setBusy(true);
     try {
       // Resolved first: the click that started this backup is what lets the browser ask again for a lapsed permission.
-      const folder = target === 'auto' ? await resolveFolderSink(settingsHandleStore(db)) : null;
+      const folder =
+        target === 'auto'
+          ? await resolveFolderSink(settingsHandleStore(db)).catch(async (e: unknown) => {
+              await recordBackupFailure(db, e);
+              throw e;
+            })
+          : null;
       if (folder) notifyFolderChanged();
       const result = await createBackup(db, {
         includeMedia,

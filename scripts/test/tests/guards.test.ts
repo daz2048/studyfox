@@ -277,6 +277,8 @@ describe('guard.data-valid', () => {
     expect(manifestProblems('m.json', manifest)).toEqual([]);
     expect(manifestProblems('m.json', '{')).toEqual(['m.json: not valid JSON']);
     expect(manifestProblems('m.json', '{"schema":"wrong"}').length).toBeGreaterThan(0);
+    const leaky = JSON.stringify({ ...JSON.parse(manifest), note: JWT });
+    expect(manifestProblems('m.json', leaky)).toEqual(['m.json: contains a jwt']);
 
     const files = { 'data/backups/a.json': valid, 'data/backups/a.manifest.json': manifest };
     expect(await dataValid(repo(files))).toEqual([]);

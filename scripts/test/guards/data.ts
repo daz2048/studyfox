@@ -23,7 +23,15 @@ export function manifestProblems(file: string, text: string): string[] {
     return [`${file}: not valid JSON`];
   }
   const parsed = parseBackupManifest(json);
-  return parsed.ok ? [] : parsed.errors.map((e) => `${file}: ${e}`);
+  if (!parsed.ok) return parsed.errors.map((e) => `${file}: ${e}`);
+  return leakProblems(file, text);
+}
+
+/** Scans the raw text, so values in fields the schema ignores are caught too. */
+function leakProblems(file: string, text: string): string[] {
+  return scanForLeaks(text)
+    .filter((kind) => BLOCKING_LEAKS.includes(kind))
+    .map((kind) => `${file}: contains a ${kind}`);
 }
 
 export function bundleProblems(file: string, text: string): string[] {
@@ -36,9 +44,7 @@ export function bundleProblems(file: string, text: string): string[] {
   const parsed = parseBundle(json);
   if (!parsed.ok) return parsed.errors.map((e) => `${file}: ${e}`);
   const problems = checkBundleIntegrity(parsed.value).errors.map((e) => `${file}: ${e}`);
-  for (const kind of scanForLeaks(text)) {
-    if (BLOCKING_LEAKS.includes(kind)) problems.push(`${file}: contains a ${kind}`);
-  }
+  problems.push(...leakProblems(file, text));
   return problems;
 }
 

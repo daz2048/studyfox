@@ -295,6 +295,19 @@ export async function listBackupSets(sink: BackupSink): Promise<StoredBackupSet[
   return sets.sort((a, b) => b.manifest.createdAt - a.manifest.createdAt);
 }
 
+/** True when the set's bundle still reads back as exactly what its manifest describes and would restore. */
+async function storedBundleIsSound(sink: BackupSink, manifest: BackupManifest): Promise<boolean> {
+  const stored = await sink.read(manifest.bundle.file);
+  if (stored === null) return false;
+  try {
+    await verifyStored(stored, manifest.bundle);
+    return true;
+  } catch (e) {
+    if (e instanceof BackupError) return false;
+    throw e;
+  }
+}
+
 /** `name`, or `name-2.json`, `name-3.json`… when a set already uses the minute stamp. */
 async function freeFileName(sink: BackupSink, name: string): Promise<string> {
   for (let n = 1; n <= 100; n++) {
@@ -358,6 +371,26 @@ async function recordError(db: AppDb, at: number, error: unknown): Promise<void>
   await setSetting(db, SETTING_KEYS.backupLastError, record).catch(() => {});
 }
 
+/** Records a user backup that failed before `createBackup` could run, such as a refused folder permission. */
+export async function recordBackupFailure(
+  db: AppDb,
+  error: unknown,
+  now = Date.now(),
+): Promise<void> {
+  await setSetting(db, SETTING_KEYS.backupLastAttemptAt, now).catch(() => {});
+  await recordError(db, now, error);
+}
+
+/** Runs one backup at a time across hooks and tabs. Where Web Locks is missing (tests), only within this page. */
+let localQueue: Promise<unknown> = Promise.resolve();
+function withBackupLock<T>(task: () => Promise<T>): Promise<T> {
+  const locks = (navigator as Partial<Navigator>).locks;
+  if (locks) return locks.request('studyfox:backup', task);
+  const run = localQueue.then(task, task);
+  localQueue = run.catch(() => {});
+  return run;
+}
+
 /** Safety copies live in a place "Clear site data" also empties, so they never count as the user's backup. */
 const tracksHealth = (reason: BackupReason): boolean => reason === 'manual' || reason === 'auto';
 
@@ -388,7 +421,10 @@ async function writeBackup(
 
   if (sink.keepsSets) {
     const newest = (await listBackupSets(sink))[0];
-    if (newest?.manifest.contentHash === set.contentHash) {
+    if (
+      newest?.manifest.contentHash === set.contentHash &&
+      (await storedBundleIsSound(sink, newest.manifest))
+    ) {
       if (tracksHealth(reason)) {
         await db.transaction('rw', db.settings, async () => {
           await setSetting(db, SETTING_KEYS.backupLastCheckedAt, now);
@@ -444,16 +480,22 @@ async function writeBackup(
 /**
  * Builds, self-validates, writes and, where the sink can read it back, verifies a backup.
  * `lastBackupAt` is recorded once the file was written (and passed verification when it could be
- * read back); `backupLastVerifiedAt` only after a read-back matched. Existing unchanged sets restore
- * their verified evidence from the manifest. Any failure is recorded in
+ * read back); `backupLastVerifiedAt` only after a read-back matched. An existing set with the same content
+ * counts as this backup (restoring its verified evidence from the manifest) only while its bundle still
+ * verifies; otherwise a fresh set is written beside it. Any failure is recorded in
  * `backupLastError` and leaves earlier sets untouched.
  */
 export async function createBackup(db: AppDb, opts: BackupOptions = {}): Promise<BackupResult> {
   const now = opts.now ?? Date.now();
   const tracked = tracksHealth(opts.reason ?? 'manual');
+  const sink = opts.sink ?? manualBackupSink();
   try {
     if (tracked) await setSetting(db, SETTING_KEYS.backupLastAttemptAt, now);
-    return await writeBackup(db, opts.sink ?? manualBackupSink(), now, opts);
+    // Sinks that keep sets are shared by tabs: name choice, write, clean-up and pruning must not interleave.
+    // A save dialog is not locked, so an open dialog never holds up a backup elsewhere.
+    return sink.keepsSets
+      ? await withBackupLock(() => writeBackup(db, sink, now, opts))
+      : await writeBackup(db, sink, now, opts);
   } catch (e) {
     if (tracked) await recordError(db, now, e);
     throw e;
