@@ -422,7 +422,7 @@ const dir = "data/backups";
 let latest;
 try {
   for (const name of readdirSync(dir)) {
-    if (!name.endsWith(".json")) continue;
+    if (!name.endsWith(".json") || name.endsWith(".manifest.json")) continue;
     const mtime = statSync(`${dir}/${name}`).mtimeMs;
     if (!latest || mtime > latest.mtime) latest = { name, mtime };
   }

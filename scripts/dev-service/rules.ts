@@ -54,7 +54,12 @@ export function classifyPath(path: string): Classification {
   if (segments[0] === 'data') {
     const dir = segments[1] ?? '';
     if (IGNORED_DATA_DIRS.has(dir)) return { kind: 'ignore' };
-    const isJson = segments.length === 3 && rel.endsWith('.json') && !rel.endsWith('.report.json');
+    // Reports and backup manifests sit next to the bundles they describe but are not bundles themselves.
+    const isJson =
+      segments.length === 3 &&
+      rel.endsWith('.json') &&
+      !rel.endsWith('.report.json') &&
+      !rel.endsWith('.manifest.json');
     if (dir === 'bundles' && isJson) return { kind: 'data', dataKind: 'bundle' };
     if (dir === 'backups' && isJson) return { kind: 'data', dataKind: 'backup' };
     return { kind: 'ignore' };

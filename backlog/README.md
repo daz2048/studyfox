@@ -42,7 +42,7 @@ changes whenever you re-rank; priority changes only when the reason for it chang
 | 5    | [B3](to-do/B03-print-pdf.md)                          | Print / save as PDF                                              | P2       | S    | none                                             |
 | 6    | [B7](to-do/B07-study-polish.md)                       | Study polish: hide options, study scope (hints built in B24)     | P2       | S–M  | none                                             |
 | 7    | [B18](to-do/B18-offline-awareness.md)                 | Offline awareness: connection popups, pause option               | P2       | M    | none; planned, nothing built                     |
-| 8    | [B13](to-do/B13-import-automation.md)                 | Import automation: new exports, images, folder pick              | P2       | M    | B12 S3                                           |
+| 8    | [B13](to-do/B13-import-automation.md)                 | Import automation: new exports, images, folder pick              | P2       | M    | none; B12 S3 (linked folder) is built            |
 | 9    | [B22](to-do/B22-translation-review-and-completion.md) | Translation review and completion (AI hand-off prompt)           | P2       | M    | none; B21 is built                               |
 | 11   | [B2](to-do/B02-image-questions.md)                    | Image questions: label editor and study kind                     | P3       | L    | rescued data decides                             |
 | 12   | [B6](to-do/B06-practice-test-without-ai.md)           | Practice test without AI                                         | P3       | M    | none                                             |
@@ -55,14 +55,14 @@ changes whenever you re-rank; priority changes only when the reason for it chang
 
 ### Partially done
 
-| Rank | ID                                                                | Item                                                         | Priority | Size | Delivered here                                                                                                                        | Remaining                                       |
-| ---- | ----------------------------------------------------------------- | ------------------------------------------------------------ | -------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| 1    | [B11](partially-done/B11-test-tiers-and-full-smoke-gate.md)       | Test tiers and full smoke gate                               | P1       | L    | T0–T6, T8 and T10: runner, guards, browser specs, local `npm run smoke` with exact-worktree evidence and coverage floors (PRs #6–#42) | T7 browser-scale budget (2,200 cards)           |
-| 2    | [B12](partially-done/B12-automatic-backups-and-restore-safety.md) | Automatic backups and restore safety                         | P1       | L    | S1 verified backup core and manifest (PR #32); S2 safety snapshots before a replace-restore and Delete all data, with undo (PR #46)   | S3–S8 linked folder, automatic backups, restore |
-| 20   | [B15](partially-done/B15-themes-and-weather-scenery.md)           | Themes: weather scenery, motion control, auto theme          | P3       | L    | T1 (light, dark, device; Studyfox PR); palettes, scenery, live weather and the Home chip built (T2, T3); T4, T5 open                  | T4–T5                                           |
-| 9    | [B4](partially-done/B04-csv-tsv-import-and-export.md)             | CSV/TSV/Anki text import and export                          | P2       | M    | File, paste and Anki-text/CSV import with preview, and Anki-text/CSV export (PR #27)                                                  | Native Anki check                               |
-| 14   | [B14](partially-done/B14-anki-package-apkg.md)                    | Anki package (.apkg) export and import                       | P3       | L    | A1 export and A2 import, legacy format, content only (PR #27)                                                                         | Native Anki check                               |
-| 10   | [B24](partially-done/B24-gizmo-gamification.md)                   | Motivation: Gems and shop; XP, solo leagues, monsters remain | P2       | L    | Gems, shop, hints and streak protection (PR #31)                                                                                      | XP, collection, badges, leagues                 |
+| Rank | ID                                                                | Item                                                         | Priority | Size | Delivered here                                                                                                                                                                                           | Remaining                                |
+| ---- | ----------------------------------------------------------------- | ------------------------------------------------------------ | -------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| 1    | [B11](partially-done/B11-test-tiers-and-full-smoke-gate.md)       | Test tiers and full smoke gate                               | P1       | L    | T0–T6, T8 and T10: runner, guards, browser specs, local `npm run smoke` with exact-worktree evidence and coverage floors (PRs #6–#42)                                                                    | T7 browser-scale budget (2,200 cards)    |
+| 2    | [B12](partially-done/B12-automatic-backups-and-restore-safety.md) | Automatic backups and restore safety                         | P1       | L    | S1 verified backup core and manifest (PR #32); S2 safety snapshots before a replace-restore and Delete all data, with undo (PR #46); S3 linked backup folder in Chrome and Edge, with Reconnect (PR #47) | S4–S8 images, automatic backups, restore |
+| 20   | [B15](partially-done/B15-themes-and-weather-scenery.md)           | Themes: weather scenery, motion control, auto theme          | P3       | L    | T1 (light, dark, device; Studyfox PR); palettes, scenery, live weather and the Home chip built (T2, T3); T4, T5 open                                                                                     | T4–T5                                    |
+| 9    | [B4](partially-done/B04-csv-tsv-import-and-export.md)             | CSV/TSV/Anki text import and export                          | P2       | M    | File, paste and Anki-text/CSV import with preview, and Anki-text/CSV export (PR #27)                                                                                                                     | Native Anki check                        |
+| 14   | [B14](partially-done/B14-anki-package-apkg.md)                    | Anki package (.apkg) export and import                       | P3       | L    | A1 export and A2 import, legacy format, content only (PR #27)                                                                                                                                            | Native Anki check                        |
+| 10   | [B24](partially-done/B24-gizmo-gamification.md)                   | Motivation: Gems and shop; XP, solo leagues, monsters remain | P2       | L    | Gems, shop, hints and streak protection (PR #31)                                                                                                                                                         | XP, collection, badges, leagues          |
 
 Items arrive here with their first merged slice (B13 is also sliced but has not landed yet). B17 is done: PR CI shipped and the weekly smoke was dropped
 to stay within the free Actions minutes.
@@ -86,9 +86,9 @@ backups; deleted decks and cards stay deleted and keep their review history); re
 ## Suggested order
 
 1. **Finish B11:** only T7 (the real-browser 2,200-card budget) remains; T0–T6, T8 and T10 are built, and full smoke stays local.
-2. **B12** slice S3 (linked backup folder), **before you rely on your real Gizmo bundle**. S1 (verified backups) and S2 (safety copies that undo a
-   replace-restore or Delete all data) are done, but the safety copies live in browser storage that "Clear site data" also empties; only a linked folder
-   or a saved file survives that. Then S4–S6 (images, automatic triggers, restore assistant) and S7 (CLI check).
+2. **B12** slices S4–S6 (images, automatic triggers, restore assistant) and S7 (CLI check), **before you rely on your real Gizmo bundle**. S1 (verified
+   backups), S2 (safety copies that undo a replace-restore or Delete all data) and S3 (a linked backup folder, Chrome and Edge) are done. The folder is
+   the copy that survives "Clear site data", but until S5 it only fills when you click Back up now.
 3. **B3** print / PDF: small, and doubles as a human-readable copy.
 4. **B7** hide options and study scope: small study-quality wins that need no AI (hints are built in B24).
 5. **B18** offline awareness: popups for lost and restored connection with a continue-or-pause choice. Editing offline is safe (all data is local,
@@ -123,6 +123,8 @@ Native `ExportBundle` JSON is the backup and restore format; Anki is interchange
 - Run `login` → `recon`, then implement the real `gizmo-v1` mapper from the redacted fixtures (needs your run).
 - Run the export, `verify`, and commit `data/bundles/gizmo-export-<date>.json` (a commit needs your explicit approval).
 - Import the real bundle into the app and study a session to confirm the Phase 1 acceptance criteria on real data.
+- Link your backup folder in Chrome or Edge (Settings → Backup folder, the project's `data/` folder is the intended choice), choose "Allow on every visit",
+  back up, restart the browser and check the Reconnect banner (B12 S3 was tested against a stand-in folder, not the real picker).
 - Decide the [B12 open decisions](partially-done/B12-automatic-backups-and-restore-safety.md#open-decisions-recommended-default-first), and accept or amend the formats decision (it becomes ADR 0006 in B12 S1).
 
 ## Not planned

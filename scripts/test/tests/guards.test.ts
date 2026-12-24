@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { emptyBundle } from '@julia-studyfox/core';
 import { stripComments } from '../guards/common.ts';
-import { bundleProblems, dataValid } from '../guards/data.ts';
+import { bundleProblems, dataValid, manifestProblems } from '../guards/data.ts';
 import { bundleSize, noNetworkDist, remoteHosts, sizeFindings } from '../guards/dist.ts';
 import { docsLinks, linkTargets } from '../guards/docs.ts';
 import {
@@ -250,6 +250,38 @@ describe('guard.data-valid', () => {
       decks: [{ id: 'd', title: JWT, createdAt: 1, updatedAt: 1 }],
     };
     expect(bundleProblems('b.json', JSON.stringify(leaky))).toContain('b.json: contains a jwt');
+  });
+
+  it('checks a backup manifest as a manifest, not as a bundle', async () => {
+    const sha = 'a'.repeat(64);
+    const manifest = JSON.stringify({
+      schema: 'julia-studyfox/backup-manifest',
+      version: 1,
+      installId: 'install',
+      createdAt: 1_700_000_000_000,
+      reason: 'manual',
+      appVersion: '0.0.0',
+      bundle: { file: 'a.json', bytes: 1, sha256: sha, bundleVersion: 1 },
+      contentHash: sha,
+      counts: {
+        folders: 0,
+        decks: 0,
+        cards: 0,
+        schedule: 0,
+        reviewLogs: 0,
+        media: 0,
+        deletions: 0,
+      },
+      verified: { at: 1_700_000_000_000, readBack: true, parsed: true, integrity: true },
+    });
+    expect(manifestProblems('m.json', manifest)).toEqual([]);
+    expect(manifestProblems('m.json', '{')).toEqual(['m.json: not valid JSON']);
+    expect(manifestProblems('m.json', '{"schema":"wrong"}').length).toBeGreaterThan(0);
+
+    const files = { 'data/backups/a.json': valid, 'data/backups/a.manifest.json': manifest };
+    expect(await dataValid(repo(files))).toEqual([]);
+    const broken = { ...files, 'data/backups/a.manifest.json': '{"schema":"wrong"}' };
+    expect((await dataValid(repo(broken))).join('\n')).toContain('data/backups/a.manifest.json');
   });
 
   it('checks tracked backups, app bundles and public catalog data', async () => {

@@ -1,5 +1,6 @@
 import type { AppDb } from '../dexie.ts';
 import { listIntroducedSchedules, listDueSchedules } from './schedule.ts';
+import { SETTINGS_KEPT_ON_DELETE } from './settings.ts';
 
 export interface DeckCounts {
   total: number;
@@ -62,9 +63,13 @@ export async function tableCounts(db: AppDb): Promise<TableCounts> {
   return { folders, decks, cards, schedule, reviewLogs, media, mediaMissingBlob, deletions };
 }
 
-/** Wipes every table, including settings and import history. */
+/** Wipes every table, including settings and import history, except the backup folder link and install id. */
 export async function deleteAllData(db: AppDb): Promise<void> {
   await db.transaction('rw', db.allTables, async () => {
-    await Promise.all(db.allTables.map((t) => t.clear()));
+    await Promise.all(db.allTables.filter((t) => t !== db.settings).map((t) => t.clear()));
+    await db.settings
+      .where('key')
+      .noneOf([...SETTINGS_KEPT_ON_DELETE])
+      .delete();
   });
 }

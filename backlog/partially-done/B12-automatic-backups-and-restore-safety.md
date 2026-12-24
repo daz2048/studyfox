@@ -1,6 +1,6 @@
 # B12 — Automatic backups and restore safety
 
-**Status:** Partially done (S1 in PR #32, S2 in PR #46; S3–S8 open) · **Priority:** P1 · **Size:** L (eight slices, S1–S8) · **Depends on:** none to start; slices S3 onwards get their browser specs on the [B11](../partially-done/B11-test-tiers-and-full-smoke-gate.md) T5 harness, but can ship with unit tests first · **Related:** [B13](../to-do/B13-import-automation.md), [B4](../partially-done/B04-csv-tsv-import-and-export.md), [B3](../to-do/B03-print-pdf.md), [B14](../partially-done/B14-anki-package-apkg.md), [B5](../done/B05-data-integrity-gaps.md)
+**Status:** Partially done (S1 in PR #32, S2 in PR #46, S3 in PR #47; S4–S8 open) · **Priority:** P1 · **Size:** L (eight slices, S1–S8) · **Depends on:** none to start; slices S3 onwards get their browser specs on the [B11](../partially-done/B11-test-tiers-and-full-smoke-gate.md) T5 harness, but can ship with unit tests first · **Related:** [B13](../to-do/B13-import-automation.md), [B4](../partially-done/B04-csv-tsv-import-and-export.md), [B3](../to-do/B03-print-pdf.md), [B14](../partially-done/B14-anki-package-apkg.md), [B5](../done/B05-data-integrity-gaps.md)
 
 **Pick-up contract.** Read this file, [AGENTS.md](../../AGENTS.md) and [03-data-model.md](../../docs/03-data-model.md). Check the branch and worktree and keep unrelated
 changes. Take the lowest open slice in the [progress log](#progress-log) whose dependencies are done; one slice per PR. Never commit or push without
@@ -17,7 +17,7 @@ Also answers: _"do we only use the Anki format, or others too?"_ See [Decision: 
 
 ## Where we are (verified in code, 2026-11-30)
 
-- **Manual only.** Settings → Export backup and the banner call `createBackup` in
+- **Manual only (until S3, which added a linked folder).** Settings → Export backup and the banner call `createBackup` in
   [backup.ts](../../apps/web/src/features/importExport/backup.ts), which saves through `saveTextFile` in
   [fileAccess.ts](../../apps/web/src/lib/fileAccess.ts): a fresh `showSaveFilePicker` every time (Chromium) or a plain download (Firefox, Safari).
   Nothing is remembered between backups.
@@ -274,18 +274,25 @@ IndexedDB. Only the linked folder survives that.
 
 ### Browser support
 
-| Capability                                 | Chromium (Chrome, Edge) | Firefox | Safari |
-| ------------------------------------------ | ----------------------- | ------- | ------ |
-| Linked folder (`showDirectoryPicker`)      | yes                     | no      | no     |
-| Origin Private File System (safety copies) | yes                     | yes     | yes    |
-| Manual download backup (today)             | yes                     | yes     | yes    |
-| Web Locks, `visibilitychange`              | yes                     | yes     | yes    |
+| Capability                                 | Chromium (Chrome, Edge) | Firefox | Safari                            |
+| ------------------------------------------ | ----------------------- | ------- | --------------------------------- |
+| Linked folder (`showDirectoryPicker`)      | yes                     | no      | no                                |
+| Origin Private File System (safety copies) | yes                     | yes     | yes where `createWritable` exists |
+| Manual download backup (today)             | yes                     | yes     | yes                               |
+| Web Locks, `visibilitychange`              | yes                     | yes     | yes                               |
 
-Verify this table against current MDN/caniuse in S3 before relying on it. Chrome 122+ offers "Allow on every visit" on the folder permission
-prompt ([Chrome for Developers](https://developer.chrome.com/blog/persistent-permissions-for-the-file-system-access-api)): the app must keep the
-handle in IndexedDB and call `requestPermission()` on the next visit. S3 must test whether that call needs a user click in practice, keep the
-**Reconnect** button as the fallback, and tell you in the Settings help text to choose "Allow on every visit". Where there is no linked folder the
-app keeps today's manual flow, plus OPFS safety copies, and says clearly that automatic folder backup needs Chrome or Edge.
+Checked against MDN in S3 (2026-12-24): `showDirectoryPicker()` is "limited availability" (Chromium only), needs a user click, and rejects with
+`AbortError` both when the user backs out and when the browser deems the folder too sensitive, so the two cannot be told apart. `createWritable()` is
+Baseline since September 2025, writes through a swap file that replaces the original on `close()` (a half-written backup is never visible), and
+throws `NotAllowedError` without write permission and `NotFoundError` when the entry is gone; S3 turns those two into plain-language messages.
+
+Chrome 122+ offers "Allow on every visit" on the folder permission prompt
+([Chrome for Developers](https://developer.chrome.com/blog/persistent-permissions-for-the-file-system-access-api)). The prompt appears when the
+stored handle's `requestPermission()` is called on a later visit, or after the permission was revoked because the tab sat in the background; after
+three refusals Chrome falls back to its ordinary prompt. S3 keeps the handle in the `settings` table, re-checks `queryPermission()` when the window
+regains focus, calls `requestPermission()` from the **Reconnect** click (or from the click that starts a backup), and tells you in the Settings help
+text to choose "Allow on every visit". Where there is no linked folder the app keeps today's manual flow, plus OPFS safety copies, and says clearly that
+automatic folder backup needs Chrome or Edge.
 
 ### Command line: `backup:check`
 
@@ -368,6 +375,22 @@ Each slice is one PR. Sizes: S a few files, M a feature with UI and tests. Prior
 - **Tests:** an in-memory fake directory handle for unit tests; Chromium e2e uses an init script that makes `showDirectoryPicker` return a
   sub-directory of OPFS, so no real folder is touched.
 
+- **As built:** `features/importExport/backupFolder.ts` owns the link: `linkFolder` (picker in `readwrite` mode, creates `backups/` at once so an unwritable
+  folder fails now, not at the first backup), `unlinkFolder`, `folderState` (`unsupported`, `unlinked`, `ready`, `needs-permission`), `resolveFolderSink`
+  and `BackupFolderError` (`permission`, `missing`). The handle is a `settings` row (`backup.folder`; Chromium stores file handles in IndexedDB), never
+  exported. `directorySink.ts` is the one `BackupSink` over a directory handle; `opfsSink` (S2) and the folder sink are thin wrappers over it, and the
+  folder sink writes `<linked folder>/backups/` (choose the project's `data/` and it matches `data/README.md`). Settings → Backup has a **Backup
+  folder** card (`BackupFolderCard.tsx`: choose, Back up now, Reconnect, Change, Unlink) beside the unchanged **Export backup**, which stays the manual
+  save dialog or download. The banner's "Back up now" goes to the folder when one is linked (`useBackupAction`, target `auto`); while the folder is
+  disconnected the banner shows **Reconnect folder** instead, whatever the age of the last backup, and can be snoozed for 3 days like the ordinary
+  reminder. `useBackupFolder` re-checks permission when the window regains focus. Delete all data keeps `backup.folder` and `backup.installId`
+  (`SETTINGS_KEPT_ON_DELETE`). Safety copies stay in OPFS, outside the linked folder, so they never add noise to a git-tracked `data/backups/`.
+  Manifests now land in `data/backups/`, so three consumers learned about them: the dev service ignores `*.manifest.json`, `guard.data-valid` checks
+  them with `parseBackupManifest` instead of as bundles, and the `start-gizmo.sh` "latest backup" line skips them. Known side effect: under
+  `./start-gizmo.sh` the dev service still announces a bundle the app has just written ("Backup file added"); B13 I1 owns that.
+- **Not in S3:** the "last attempt failed" banner state (S5, with the automatic triggers; a manual failure already shows a toast and records
+  `backup.lastError`), images next to the bundle (S4), listing and restoring from the folder (S6).
+
 ### S4 — Images in the backup set (M, P1)
 
 - **Depends on:** S3.
@@ -445,13 +468,13 @@ to `done/` with the last).
 
 ## Progress log
 
-| Slice | Status | Date       | PR / note                                                                                                                             |
-| ----- | ------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| S1    | built  | 2026-12-01 | PR #32. Manifest sidecar, `sourceUrl` query dropped, ADR 0011; no `ExportBundle` or Dexie change                                      |
-| S2    | built  | 2026-12-24 | PR #46. OPFS sink, safety copies before replace-restore and Delete all data, undo list in Settings; no `ExportBundle` or Dexie change |
-| S3    | open   |            |                                                                                                                                       |
-| S4    | open   |            |                                                                                                                                       |
-| S5    | open   |            |                                                                                                                                       |
-| S6    | open   |            |                                                                                                                                       |
-| S7    | open   |            |                                                                                                                                       |
-| S8    | open   |            | optional                                                                                                                              |
+| Slice | Status | Date       | PR / note                                                                                                                                                                                                                                              |
+| ----- | ------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| S1    | built  | 2026-12-01 | PR #32. Manifest sidecar, `sourceUrl` query dropped, ADR 0011; no `ExportBundle` or Dexie change                                                                                                                                                       |
+| S2    | built  | 2026-12-24 | PR #46. OPFS sink, safety copies before replace-restore and Delete all data, undo list in Settings; no `ExportBundle` or Dexie change                                                                                                                  |
+| S3    | built  | 2026-12-24 | PR #47. Linked folder (Chromium), folder sink, Backup folder card, Reconnect banner, link kept on Delete all data; manifests in `data/backups/` handled by the dev service, `guard.data-valid` and `start-gizmo.sh`; no `ExportBundle` or Dexie change |     |
+| S4    | open   |            |                                                                                                                                                                                                                                                        |
+| S5    | open   |            |                                                                                                                                                                                                                                                        |
+| S6    | open   |            |                                                                                                                                                                                                                                                        |
+| S7    | open   |            |                                                                                                                                                                                                                                                        |
+| S8    | open   |            | optional                                                                                                                                                                                                                                               |

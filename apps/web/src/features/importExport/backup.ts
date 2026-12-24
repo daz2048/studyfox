@@ -26,6 +26,7 @@ import { newId } from '../../lib/ids.ts';
 import { buildInfo } from '../releases/buildInfo.ts';
 import { cappedMs } from '../history/sessions.ts';
 import { loadSavedStudySettings } from '../settings/studySettings.ts';
+import { BackupFolderError } from './backupFolder.ts';
 import { manualBackupSink, type BackupSink } from './backupSinks.ts';
 
 export interface BackupOptions {
@@ -144,6 +145,11 @@ export const MAX_BUNDLE_BYTES = 512 * 1024 * 1024;
 
 /** The plain sentence for a backup problem; each BackupError code has its own. */
 export function backupErrorMessage(error: unknown): string {
+  if (error instanceof BackupFolderError) {
+    return error.code === 'missing'
+      ? i18n.t('importExport:backup.errors.folderMissing', { name: error.folderName })
+      : i18n.t('importExport:backup.errors.folderPermission', { name: error.folderName });
+  }
   if (!(error instanceof BackupError))
     return error instanceof Error ? error.message : String(error);
   switch (error.code) {

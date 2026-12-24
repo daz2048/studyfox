@@ -24,6 +24,7 @@ import {
 } from '../importExport/BackupBanner.tsx';
 import { ExportDialog } from '../importExport/ExportDialog.tsx';
 import { ImportDialog } from '../importExport/ImportDialog.tsx';
+import { BackupFolderCard } from '../importExport/BackupFolderCard.tsx';
 import { SafetyCopies } from '../importExport/SafetyCopies.tsx';
 import {
   SafetyCopyError,
@@ -228,8 +229,9 @@ function BackupSection() {
         checked={includeMedia}
         onChange={(e) => setIncludeMedia(e.target.checked)}
       />
+      <BackupFolderCard includeMedia={includeMedia} run={run} busy={busy} />
       <div className="flex flex-wrap gap-2">
-        <Button variant="primary" disabled={busy} onClick={() => void run(includeMedia)}>
+        <Button variant="primary" disabled={busy} onClick={() => void run(includeMedia, 'manual')}>
           {busy ? t('backup.backingUp') : t('backup.export')}
         </Button>
         <FileButton

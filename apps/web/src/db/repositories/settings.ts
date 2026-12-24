@@ -28,6 +28,8 @@ export const SETTING_KEYS = {
   backupLastCheckedAt: 'backup.lastCheckedAt',
   /** `{ at, code, message }` of the last failed attempt; cleared by the next good backup. */
   backupLastError: 'backup.lastError',
+  /** The folder handle chosen for backups: browser-local, so it is never exported and cannot be restored from a file. */
+  backupFolder: 'backup.folder',
   persistAskedAt: 'persistAskedAt',
   newPerDay: 'study.newPerDay',
   questionMode: 'study.questionMode',
@@ -40,3 +42,12 @@ export const SETTING_KEYS = {
   /** Set once mascot locks were first applied here, after a mascot already in use was granted. */
   mascotLocksSettled: 'gems.mascotLocksSettled',
 } as const;
+
+/**
+ * Settings that outlive Delete all data. The folder link points at backups that exist outside this
+ * browser, and the install id is what keeps their retention and ownership consistent.
+ */
+export const SETTINGS_KEPT_ON_DELETE: readonly string[] = [
+  SETTING_KEYS.backupFolder,
+  SETTING_KEYS.backupInstallId,
+];

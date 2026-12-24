@@ -1,4 +1,4 @@
-import { parseBundle, checkBundleIntegrity } from '@julia-studyfox/core';
+import { checkBundleIntegrity, parseBackupManifest, parseBundle } from '@julia-studyfox/core';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
@@ -11,6 +11,20 @@ import { gitFiles, readText, type Check } from './common.ts';
 
 /** Leak kinds that cannot occur in honest card content; ids and hashes are long hex by design. */
 const BLOCKING_LEAKS = ['jwt', 'bearer-token'];
+
+/** The sidecar the app writes next to each backup in a linked folder (`x.json` plus `x.manifest.json`). */
+const BACKUP_MANIFEST = /^data\/backups\/[^/]+\.manifest\.json$/;
+
+export function manifestProblems(file: string, text: string): string[] {
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    return [`${file}: not valid JSON`];
+  }
+  const parsed = parseBackupManifest(json);
+  return parsed.ok ? [] : parsed.errors.map((e) => `${file}: ${e}`);
+}
 
 export function bundleProblems(file: string, text: string): string[] {
   let json: unknown;
@@ -37,10 +51,15 @@ export const dataValid: Check = async (root) => {
   const problems = files
     .filter(
       (file) =>
-        /^data\/(bundles|backups)\/[^/]+\.json$/.test(file) ||
+        (/^data\/(bundles|backups)\/[^/]+\.json$/.test(file) && !BACKUP_MANIFEST.test(file)) ||
         /^imports_gizmo_ai\/app-bundles\/[^/]+\/[^/]+\.bundle\.json$/.test(file),
     )
     .flatMap((file) => bundleProblems(file, readBundleText(file)));
+  problems.push(
+    ...files
+      .filter((file) => BACKUP_MANIFEST.test(file))
+      .flatMap((file) => manifestProblems(file, readBundleText(file))),
+  );
   for (const file of files.filter((name) =>
     /^imports_gizmo_ai\/snapshots\/[^/]+\/manifest\.json$/.test(name),
   )) {
