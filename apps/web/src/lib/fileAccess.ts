@@ -30,6 +30,14 @@ interface FsaWindow {
 
 const fsa = (): FsaWindow => window as unknown as FsaWindow;
 
+export type FolderPermission = 'granted' | 'prompt' | 'denied';
+
+/** A folder the user picked. The permission methods exist in Chromium only and are missing from lib.dom. */
+export type FolderHandle = FileSystemDirectoryHandle & {
+  queryPermission?(descriptor: { mode: 'readwrite' }): Promise<FolderPermission>;
+  requestPermission?(descriptor: { mode: 'readwrite' }): Promise<FolderPermission>;
+};
+
 const isAbort = (e: unknown) => e instanceof DOMException && e.name === 'AbortError';
 
 export const canPickDirectory = () => typeof fsa().showDirectoryPicker === 'function';
@@ -99,6 +107,22 @@ export async function pickDirectoryFiles(): Promise<File[] | null> {
     };
     await walk(root);
     return files;
+  } catch (e) {
+    if (isAbort(e)) return null;
+    throw e;
+  }
+}
+
+/** Asks for a folder to write into; `null` when the picker is unavailable or the user backs out. */
+export async function pickWritableDirectory(): Promise<FolderHandle | null> {
+  const picker = fsa().showDirectoryPicker;
+  if (!picker) return null;
+  try {
+    // DirectoryHandleLike only describes the read side; the real result is a FileSystemDirectoryHandle.
+    return (await picker.call(window, {
+      id: 'studyfox-backups',
+      mode: 'readwrite',
+    })) as unknown as FolderHandle;
   } catch (e) {
     if (isAbort(e)) return null;
     throw e;

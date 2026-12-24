@@ -34,6 +34,7 @@ describe('classifyPath', () => {
     ['data/bundles/gizmo-export-20261130.json', 'data'],
     ['data/backups/julia-studyfox-backup-20261130-0900.json', 'data'],
     ['data/bundles/gizmo-export-20261130.report.json', 'ignore'],
+    ['data/backups/julia-studyfox-backup-20261130-0900.manifest.json', 'ignore'],
     ['data/raw/deck-1.json', 'ignore'],
     ['data/.browser-profile/Cookies', 'ignore'],
     ['node_modules/vite/package.json', 'ignore'],

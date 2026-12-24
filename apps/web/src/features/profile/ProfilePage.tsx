@@ -38,7 +38,7 @@ export function ProfilePage() {
     <div>
       <header className="mb-4 flex items-center gap-4">
         <Mascot size={72} />
-        <div>
+        <div className="min-w-0">
           <h1 className="text-2xl font-semibold break-words" data-testid="profile-title">
             {custom ? t('titleNamed', { name: short }) : t('title')}
           </h1>

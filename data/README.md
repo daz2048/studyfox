@@ -5,7 +5,7 @@ Your private content. Never put credentials here.
 | Path                    | Git     | What                                                                                           |
 | ----------------------- | ------- | ---------------------------------------------------------------------------------------------- |
 | `bundles/`              | tracked | `gizmo-export-<yyyymmdd>.json` + `.report.json` — normalised, text-only `ExportBundle v4`       |
-| `backups/`              | tracked | `julia-studyfox-backup-<yyyymmdd-hhmm>.json` — app backups (same format, `source: "app-backup"`)     |
+| `backups/`              | tracked | `julia-studyfox-backup-<yyyymmdd-hhmm>.json` — app backups (same format, `source: "app-backup"`), each with a `.manifest.json` sidecar when written to a linked folder |
 | `raw/`                  | ignored | raw responses captured from Gizmo (may contain personal data) and recon captures               |
 | `media/`                | ignored | images as `<sha256>.<ext>` + `index.json` (url → sha256); include in your machine backup        |
 | `pdf/`                  | ignored | optional per-deck "Print → Save as PDF" safety copies from Gizmo                                |

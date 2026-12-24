@@ -19,10 +19,14 @@
       "backUpNow": "Hacer copia ahora",
       "options": "Opciones de copia de seguridad",
       "remindLater": "Recordármelo en 3 días",
-      "remindFailed": "No se pudo posponer el recordatorio de copia de seguridad: {{message}}"
+      "remindFailed": "No se pudo posponer el recordatorio de copia de seguridad: {{message}}",
+      "folderDisconnected": "Tu carpeta de copias de seguridad «{{name}}» está desconectada.",
+      "folderBody": "Studyfox no puede guardar copias allí hasta que la vuelvas a conectar.",
+      "reconnect": "Reconectar carpeta"
     },
     "doneDownloaded": "Copia de seguridad hecha ({{items}}) en tus descargas como {{fileName}}",
     "doneSaved": "Copia de seguridad hecha ({{items}}) como {{fileName}}",
+    "doneFolder": "Copia de seguridad hecha ({{items}}) en «{{folder}}» como {{fileName}}, y el archivo guardado se ha comprobado",
     "failed": "Error en la copia de seguridad: {{message}}",
     "unchanged": "No ha cambiado nada desde tu última copia de seguridad, así que no se escribió ningún archivo nuevo.",
     "errors": {
@@ -30,7 +34,28 @@
       "invalid": "La copia de seguridad no es válida: {{detail}}",
       "incompatible": "Este archivo se creó con una versión más reciente de Julia Studyfox. Actualiza la aplicación y vuelve a intentarlo.",
       "checksum": "No se pudo volver a leer el archivo guardado sin cambios, así que no cuenta como copia de seguridad. Tus copias de seguridad anteriores no se han tocado; vuelve a intentarlo.",
-      "crypto": "Este navegador no puede calcular sumas de comprobación aquí. Abre la aplicación por https o desde localhost y vuelve a intentarlo."
+      "crypto": "Este navegador no puede calcular sumas de comprobación aquí. Abre la aplicación por https o desde localhost y vuelve a intentarlo.",
+      "folderPermission": "Studyfox no tiene permiso para escribir en la carpeta «{{name}}». Vuelve a conectarla en Ajustes y vuelve a intentarlo.",
+      "folderMissing": "No se encontró la carpeta «{{name}}». Elígela de nuevo en Ajustes o desvincúlala."
+    },
+    "folder": {
+      "title": "Carpeta de copias de seguridad",
+      "help": "Studyfox escribe cada copia en la subcarpeta backups de la carpeta elegida y la vuelve a leer para comprobarla, sin cuadros de diálogo cada vez. La carpeta data de tu proyecto es una buena opción. Cuando el navegador te lo pregunte, elige «Permitir en cada visita» para que la carpeta siga conectada.",
+      "none": "No se ha elegido ninguna carpeta de copias de seguridad.",
+      "ready": "Las copias se guardan en «{{name}}», en su subcarpeta backups.",
+      "needsPermission": "«{{name}}» necesita de nuevo tu permiso para que Studyfox pueda guardar copias allí.",
+      "choose": "Elegir carpeta de copias…",
+      "change": "Cambiar carpeta…",
+      "unlink": "Desvincular",
+      "reconnect": "Reconectar",
+      "backUpNow": "Hacer copia ahora",
+      "backingUp": "Haciendo la copia…",
+      "linked": "Las copias se guardarán en «{{name}}».",
+      "unlinked": "Carpeta de copias desvinculada. Las copias ya guardadas allí se quedan donde están.",
+      "reconnected": "Reconectado a «{{name}}».",
+      "reconnectRefused": "No se concedió el permiso. Elige la carpeta de nuevo en Ajustes o desvincúlala.",
+      "linkFailed": "No se pudo usar esa carpeta: {{message}}",
+      "unsupported": "Guardar copias en una carpeta requiere Chrome o Edge. Aquí, «Exportar copia de seguridad» guarda un archivo que conservas tú."
     }
   },
   "table": {

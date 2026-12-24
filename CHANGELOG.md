@@ -3,6 +3,17 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
+## 0.46.0 — A backup folder that stays linked
+
+_2026-12-24 · PR #47_
+
+- In Chrome and Edge, Settings → Backup folder lets you choose a folder (your project's data folder fits). Back up now then saves a checked backup into its backups subfolder without a dialog.
+- The folder stays linked after a reload and after Delete all data. When the browser asks for permission again after a restart, a banner with Reconnect puts it right in one click.
+- Export backup still saves a file wherever you choose. Firefox and Safari keep using it and say that folder backups need Chrome or Edge.
+- The backup folder also keeps each backup's manifest next to it; the development service, the data check and the start script now recognise those files.
+- Backups to the folder run one at a time, even across tabs, and a damaged earlier backup is never taken as up to date: a fresh one is saved beside it.
+- A long name no longer pushes the Profile page sideways on phones.
+
 ## 0.45.0 — Safety copies you can undo
 
 _2026-12-24 · PR #46_

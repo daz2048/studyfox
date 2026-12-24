@@ -22,10 +22,14 @@
       "backUpNow": "Utwórz kopię teraz",
       "options": "Opcje kopii zapasowej",
       "remindLater": "Przypomnij mi za 3 dni",
-      "remindFailed": "Nie udało się odłożyć przypomnienia o kopii zapasowej: {{message}}"
+      "remindFailed": "Nie udało się odłożyć przypomnienia o kopii zapasowej: {{message}}",
+      "folderDisconnected": "Folder kopii zapasowych „{{name}}” jest odłączony.",
+      "folderBody": "Studyfox nie może tam zapisywać kopii, dopóki go nie połączysz ponownie.",
+      "reconnect": "Połącz folder ponownie"
     },
     "doneDownloaded": "Kopia zapasowa gotowa ({{items}}), zapisana w pobranych plikach jako {{fileName}}",
     "doneSaved": "Kopia zapasowa gotowa ({{items}}), zapisana jako {{fileName}}",
+    "doneFolder": "Kopia zapasowa gotowa ({{items}}), zapisana w „{{folder}}” jako {{fileName}}, zapisany plik sprawdzono",
     "failed": "Nie udało się utworzyć kopii zapasowej: {{message}}",
     "unchanged": "Od ostatniej kopii zapasowej nic się nie zmieniło, więc nie zapisano nowego pliku.",
     "errors": {
@@ -33,7 +37,28 @@
       "invalid": "Kopia zapasowa jest nieprawidłowa: {{detail}}",
       "incompatible": "Ten plik utworzyła nowsza wersja Julia Studyfox. Zaktualizuj aplikację i spróbuj ponownie.",
       "checksum": "Zapisanego pliku nie udało się odczytać w niezmienionej postaci, więc nie liczy się jako kopia zapasowa. Wcześniejsze kopie zapasowe pozostały nietknięte; spróbuj ponownie.",
-      "crypto": "Ta przeglądarka nie może tutaj obliczyć sum kontrolnych. Otwórz aplikację przez https lub z localhost i spróbuj ponownie."
+      "crypto": "Ta przeglądarka nie może tutaj obliczyć sum kontrolnych. Otwórz aplikację przez https lub z localhost i spróbuj ponownie.",
+      "folderPermission": "Studyfox nie ma uprawnień do zapisu w folderze „{{name}}”. Połącz go ponownie w Ustawieniach i spróbuj jeszcze raz.",
+      "folderMissing": "Nie można znaleźć folderu „{{name}}”. Wybierz go ponownie w Ustawieniach lub odłącz."
+    },
+    "folder": {
+      "title": "Folder kopii zapasowych",
+      "help": "Studyfox zapisuje każdą kopię w podfolderze backups wybranego folderu i odczytuje ją, aby ją sprawdzić, bez okna dialogowego za każdym razem. Dobrym wyborem jest folder data Twojego projektu. Gdy przeglądarka zapyta, wybierz „Zezwalaj przy każdej wizycie”, aby folder pozostał połączony.",
+      "none": "Nie wybrano folderu kopii zapasowych.",
+      "ready": "Kopie zapasowe są zapisywane w „{{name}}”, w jego podfolderze backups.",
+      "needsPermission": "„{{name}}” wymaga ponownie Twojej zgody, zanim Studyfox będzie mógł tam zapisywać kopie.",
+      "choose": "Wybierz folder kopii zapasowych…",
+      "change": "Zmień folder…",
+      "unlink": "Odłącz",
+      "reconnect": "Połącz ponownie",
+      "backUpNow": "Utwórz kopię teraz",
+      "backingUp": "Tworzenie kopii…",
+      "linked": "Kopie zapasowe będą zapisywane w „{{name}}”.",
+      "unlinked": "Folder kopii zapasowych odłączony. Kopie zapisane wcześniej pozostają w nim.",
+      "reconnected": "Ponownie połączono z „{{name}}”.",
+      "reconnectRefused": "Nie udzielono zgody. Wybierz folder ponownie w Ustawieniach lub go odłącz.",
+      "linkFailed": "Nie można użyć tego folderu: {{message}}",
+      "unsupported": "Zapisywanie kopii w folderze wymaga Chrome lub Edge. Tutaj „Eksportuj kopię zapasową” zapisuje plik, który przechowujesz samodzielnie."
     }
   },
   "table": {

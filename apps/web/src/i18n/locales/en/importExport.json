@@ -16,10 +16,14 @@
       "backUpNow": "Back up now",
       "options": "Backup options",
       "remindLater": "Remind me in 3 days",
-      "remindFailed": "Could not postpone the backup reminder: {{message}}"
+      "remindFailed": "Could not postpone the backup reminder: {{message}}",
+      "folderDisconnected": "Your backup folder “{{name}}” is disconnected.",
+      "folderBody": "Studyfox cannot save backups there until you reconnect it.",
+      "reconnect": "Reconnect folder"
     },
     "doneDownloaded": "Backed up {{items}} to your downloads as {{fileName}}",
     "doneSaved": "Backed up {{items}} as {{fileName}}",
+    "doneFolder": "Backed up {{items}} to “{{folder}}” as {{fileName}} and checked the saved file",
     "failed": "Backup failed: {{message}}",
     "unchanged": "Nothing has changed since your last backup, so no new file was written.",
     "errors": {
@@ -27,7 +31,28 @@
       "invalid": "The backup is not valid: {{detail}}",
       "incompatible": "This file was made by a newer version of Julia Studyfox. Update the app, then try again.",
       "checksum": "The saved file could not be read back unchanged, so it does not count as a backup. Your earlier backups were not touched; please try again.",
-      "crypto": "This browser cannot compute file checksums here. Open the app over https or from localhost, then try again."
+      "crypto": "This browser cannot compute file checksums here. Open the app over https or from localhost, then try again.",
+      "folderPermission": "Studyfox does not have permission to write to the folder “{{name}}”. Reconnect it in Settings, then try again.",
+      "folderMissing": "The folder “{{name}}” could not be found. Choose it again in Settings, or unlink it."
+    },
+    "folder": {
+      "title": "Backup folder",
+      "help": "Studyfox writes each backup into the folder’s backups subfolder and reads it back to check it, with no dialog each time. Your project’s data folder is a good choice. When the browser asks, choose “Allow on every visit” so the folder stays connected.",
+      "none": "No backup folder chosen.",
+      "ready": "Saving backups to “{{name}}”, in its backups folder.",
+      "needsPermission": "“{{name}}” needs your permission again before Studyfox can save backups there.",
+      "choose": "Choose backup folder…",
+      "change": "Change folder…",
+      "unlink": "Unlink",
+      "reconnect": "Reconnect",
+      "backUpNow": "Back up now",
+      "backingUp": "Backing up…",
+      "linked": "Backups will be saved to “{{name}}”.",
+      "unlinked": "Backup folder unlinked. Backups already saved there stay where they are.",
+      "reconnected": "Reconnected to “{{name}}”.",
+      "reconnectRefused": "Permission was not given. Choose the folder again in Settings, or unlink it.",
+      "linkFailed": "Could not use that folder: {{message}}",
+      "unsupported": "Saving backups to a folder needs Chrome or Edge. Here, Export backup saves a file you keep yourself."
     }
   },
   "table": {

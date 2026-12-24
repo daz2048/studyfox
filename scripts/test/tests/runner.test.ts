@@ -162,6 +162,7 @@ describe('area profile', () => {
       'playwright',
       'test',
       'e2e/roundtrip.spec.ts',
+      'e2e/backup-folder.spec.ts',
       'e2e/import-edge.spec.ts',
       'e2e/local-images.spec.ts',
       'e2e/public-catalog.spec.ts',

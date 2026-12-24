@@ -34,6 +34,8 @@ test('a long name never makes the phone layout scroll sideways @mobile', async (
   await page.getByLabel('Name', { exact: true }).fill('W'.repeat(40));
   await page.getByRole('button', { name: 'Save name' }).click();
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('W'.repeat(40));
+  // Leaving before the save lands would test the default name instead.
+  await expect(page.getByTestId('avatar')).toHaveText('W');
   for (const path of ['/', '/profile']) {
     await page.goto(path);
     await expect(page.getByTestId('mascot')).toBeVisible();
@@ -42,6 +44,15 @@ test('a long name never makes the phone layout scroll sideways @mobile', async (
     );
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
+  // Holds whatever the fonts: the title wraps inside its header rather than running to the screen edge.
+  const titleFits = await page
+    .getByTestId('profile-title')
+    .evaluate(
+      (title) =>
+        title.getBoundingClientRect().right <=
+        (title.closest('header')?.getBoundingClientRect().right ?? 0) + 0.5,
+    );
+  expect(titleFits).toBe(true);
   await page.getByRole('button', { name: 'Open menu' }).click();
   const brand = page.getByTestId('brand-name');
   const box = await brand.boundingBox();

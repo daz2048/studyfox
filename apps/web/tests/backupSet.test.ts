@@ -164,6 +164,35 @@ describe('createBackup to a sink that keeps sets', () => {
     expect(await setting(db, SETTING_KEYS.backupLastContentHash)).toMatch(/^[a-f0-9]{64}$/);
   });
 
+  it('writes a fresh set beside a damaged one instead of calling the data unchanged', async () => {
+    const db = await seededDb();
+    const { sink, files } = memorySink();
+    const first = await createBackup(db, { sink, now: NOW });
+    const damaged = `${files.get(first.fileName) ?? ''} `;
+    files.set(first.fileName, damaged);
+
+    const again = await createBackup(db, { sink, now: NOW + HOUR });
+
+    expect(again).toMatchObject({ status: 'saved', verified: true });
+    expect(again.fileName).not.toBe(first.fileName);
+    expect(files.get(first.fileName)).toBe(damaged);
+    expect(files.size).toBe(4);
+    expect(await setting(db, SETTING_KEYS.backupLastVerifiedAt)).toBe(NOW + HOUR);
+  });
+
+  it('runs backups to the same sink one at a time', async () => {
+    const db = await seededDb();
+    const { sink, files } = memorySink();
+
+    const results = await Promise.all([
+      createBackup(db, { sink, now: NOW }),
+      createBackup(db, { sink, now: NOW }),
+    ]);
+
+    expect(results.map((r) => r.status).sort()).toEqual(['saved', 'unchanged']);
+    expect(files.size).toBe(2);
+  });
+
   type Inject = (db: AppDb, sink: BackupSink, files: Map<string, string>) => unknown;
   const inject: Record<string, Inject> = {
     build: (db) => db.cards.add({ ...qaCard('orphan', 'no-such-deck', 'Q'), contentHash: 'x' }),

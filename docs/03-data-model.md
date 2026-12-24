@@ -149,7 +149,13 @@ The manifest records the schema, format version, exported timestamp, bundle SHA-
 kind. A set sink that retains whole sets keeps retained generations; downloaded and save-dialog exports keep the bundle/sidecar behavior
 described by their sink. PR 32 implements the core and manual sink behavior. Safety copies are sets written to a private OPFS directory
 (`safety-copies`, images included) before a replace-restore or Delete all data, with reason `pre-restore` or `pre-delete`; the newest 3 are kept
-and they never touch `lastBackupAt` or the verified-backup evidence, because "Clear site data" empties OPFS too. A linked-folder sink is not built yet.
+and they never touch `lastBackupAt` or the verified-backup evidence, because "Clear site data" empties OPFS too.
+
+In Chrome and Edge the user can link a **backup folder**. A manual backup then writes a set into `<folder>/backups/` (choose the project's `data/` and it
+matches [data/README.md](../data/README.md)) and reads it back before the manifest is written. The folder handle is the `settings` row `backup.folder`
+(Chromium stores file handles in IndexedDB); like the other `backup.*` rows it is install-local and never exported, so it cannot come back from a backup
+file. Delete all data keeps `backup.folder` and `backup.installId` and clears every other setting. The browser asks for write permission again after a
+restart; until it is granted, nothing is written and the app shows a Reconnect banner. Safety copies do not go to the linked folder.
 
 ## Importing from other formats
 

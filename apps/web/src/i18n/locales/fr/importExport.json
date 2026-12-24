@@ -19,10 +19,14 @@
       "backUpNow": "Sauvegarder maintenant",
       "options": "Options de sauvegarde",
       "remindLater": "Me le rappeler dans 3 jours",
-      "remindFailed": "Impossible de reporter le rappel de sauvegarde : {{message}}"
+      "remindFailed": "Impossible de reporter le rappel de sauvegarde : {{message}}",
+      "folderDisconnected": "Votre dossier de sauvegarde « {{name}} » est déconnecté.",
+      "folderBody": "Studyfox ne peut plus y enregistrer de sauvegardes tant que vous ne l’avez pas reconnecté.",
+      "reconnect": "Reconnecter le dossier"
     },
     "doneDownloaded": "Sauvegarde effectuée ({{items}}) dans vos téléchargements sous le nom {{fileName}}",
     "doneSaved": "Sauvegarde effectuée ({{items}}) sous le nom {{fileName}}",
+    "doneFolder": "Sauvegarde effectuée ({{items}}) dans « {{folder}} » sous le nom {{fileName}}, fichier enregistré vérifié",
     "failed": "Échec de la sauvegarde : {{message}}",
     "unchanged": "Rien n’a changé depuis votre dernière sauvegarde, aucun nouveau fichier n’a donc été écrit.",
     "errors": {
@@ -30,7 +34,28 @@
       "invalid": "La sauvegarde n’est pas valide : {{detail}}",
       "incompatible": "Ce fichier a été créé par une version plus récente de Julia Studyfox. Mettez l’application à jour, puis réessayez.",
       "checksum": "Le fichier enregistré n’a pas pu être relu à l’identique, il ne compte donc pas comme une sauvegarde. Vos sauvegardes précédentes n’ont pas été modifiées ; veuillez réessayer.",
-      "crypto": "Ce navigateur ne peut pas calculer de sommes de contrôle ici. Ouvrez l’application en https ou depuis localhost, puis réessayez."
+      "crypto": "Ce navigateur ne peut pas calculer de sommes de contrôle ici. Ouvrez l’application en https ou depuis localhost, puis réessayez.",
+      "folderPermission": "Studyfox n’a pas l’autorisation d’écrire dans le dossier « {{name}} ». Reconnectez-le dans les Réglages, puis réessayez.",
+      "folderMissing": "Le dossier « {{name}} » est introuvable. Choisissez-le à nouveau dans les Réglages ou dissociez-le."
+    },
+    "folder": {
+      "title": "Dossier de sauvegarde",
+      "help": "Studyfox écrit chaque sauvegarde dans le sous-dossier backups du dossier choisi et la relit pour la vérifier, sans boîte de dialogue à chaque fois. Le dossier data de votre projet est un bon choix. Quand le navigateur le demande, choisissez « Autoriser à chaque visite » pour que le dossier reste connecté.",
+      "none": "Aucun dossier de sauvegarde choisi.",
+      "ready": "Les sauvegardes sont enregistrées dans « {{name}} », dans son sous-dossier backups.",
+      "needsPermission": "« {{name}} » demande à nouveau votre autorisation avant que Studyfox puisse y enregistrer des sauvegardes.",
+      "choose": "Choisir le dossier de sauvegarde…",
+      "change": "Changer de dossier…",
+      "unlink": "Dissocier",
+      "reconnect": "Reconnecter",
+      "backUpNow": "Sauvegarder maintenant",
+      "backingUp": "Sauvegarde en cours…",
+      "linked": "Les sauvegardes seront enregistrées dans « {{name}} ».",
+      "unlinked": "Dossier de sauvegarde dissocié. Les sauvegardes déjà enregistrées y restent.",
+      "reconnected": "Reconnecté à « {{name}} ».",
+      "reconnectRefused": "L’autorisation n’a pas été accordée. Choisissez à nouveau le dossier dans les Réglages ou dissociez-le.",
+      "linkFailed": "Impossible d’utiliser ce dossier : {{message}}",
+      "unsupported": "Enregistrer les sauvegardes dans un dossier nécessite Chrome ou Edge. Ici, Exporter la sauvegarde crée un fichier que vous conservez vous-même."
     }
   },
   "table": {

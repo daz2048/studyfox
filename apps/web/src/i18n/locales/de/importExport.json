@@ -16,10 +16,14 @@
       "backUpNow": "Jetzt sichern",
       "options": "Sicherungsoptionen",
       "remindLater": "In 3 Tagen erneut erinnern",
-      "remindFailed": "Die Sicherungserinnerung konnte nicht verschoben werden: {{message}}"
+      "remindFailed": "Die Sicherungserinnerung konnte nicht verschoben werden: {{message}}",
+      "folderDisconnected": "Dein Sicherungsordner „{{name}}“ ist getrennt.",
+      "folderBody": "Studyfox kann dort keine Sicherungen speichern, bis du ihn wieder verbindest.",
+      "reconnect": "Ordner wieder verbinden"
     },
     "doneDownloaded": "Sicherung erstellt ({{items}}) in deinen Downloads als {{fileName}}",
     "doneSaved": "Sicherung erstellt ({{items}}) als {{fileName}}",
+    "doneFolder": "Sicherung erstellt ({{items}}) in „{{folder}}“ als {{fileName}} und die gespeicherte Datei geprüft",
     "failed": "Sicherung fehlgeschlagen: {{message}}",
     "unchanged": "Seit deiner letzten Sicherung hat sich nichts geändert, daher wurde keine neue Datei geschrieben.",
     "errors": {
@@ -27,7 +31,28 @@
       "invalid": "Die Sicherung ist ungültig: {{detail}}",
       "incompatible": "Diese Datei wurde mit einer neueren Version von Julia Studyfox erstellt. Aktualisiere die App und versuche es dann erneut.",
       "checksum": "Die gespeicherte Datei konnte nicht unverändert zurückgelesen werden und zählt daher nicht als Sicherung. Deine früheren Sicherungen bleiben unberührt; bitte versuche es erneut.",
-      "crypto": "Dieser Browser kann hier keine Prüfsummen berechnen. Öffne die App über https oder von localhost und versuche es dann erneut."
+      "crypto": "Dieser Browser kann hier keine Prüfsummen berechnen. Öffne die App über https oder von localhost und versuche es dann erneut.",
+      "folderPermission": "Studyfox darf nicht in den Ordner „{{name}}“ schreiben. Verbinde ihn in den Einstellungen wieder und versuche es dann erneut.",
+      "folderMissing": "Der Ordner „{{name}}“ wurde nicht gefunden. Wähle ihn in den Einstellungen erneut aus oder löse die Verknüpfung."
+    },
+    "folder": {
+      "title": "Sicherungsordner",
+      "help": "Studyfox schreibt jede Sicherung in den Unterordner backups des gewählten Ordners und liest sie zur Prüfung wieder ein, ohne jedes Mal einen Dialog. Der data-Ordner deines Projekts ist eine gute Wahl. Wenn der Browser fragt, wähle „Bei jedem Besuch zulassen“, damit der Ordner verbunden bleibt.",
+      "none": "Kein Sicherungsordner ausgewählt.",
+      "ready": "Sicherungen werden in „{{name}}“ gespeichert, in dessen Unterordner backups.",
+      "needsPermission": "„{{name}}“ braucht wieder deine Erlaubnis, bevor Studyfox dort Sicherungen speichern kann.",
+      "choose": "Sicherungsordner wählen…",
+      "change": "Ordner ändern…",
+      "unlink": "Verknüpfung lösen",
+      "reconnect": "Wieder verbinden",
+      "backUpNow": "Jetzt sichern",
+      "backingUp": "Sicherung läuft…",
+      "linked": "Sicherungen werden in „{{name}}“ gespeichert.",
+      "unlinked": "Sicherungsordner getrennt. Bereits dort gespeicherte Sicherungen bleiben, wo sie sind.",
+      "reconnected": "Wieder mit „{{name}}“ verbunden.",
+      "reconnectRefused": "Die Erlaubnis wurde nicht erteilt. Wähle den Ordner in den Einstellungen erneut aus oder löse die Verknüpfung.",
+      "linkFailed": "Dieser Ordner kann nicht verwendet werden: {{message}}",
+      "unsupported": "Das Speichern von Sicherungen in einem Ordner erfordert Chrome oder Edge. Hier speichert „Sicherung exportieren“ eine Datei, die du selbst aufbewahrst."
     }
   },
   "table": {
