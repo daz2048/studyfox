@@ -8,6 +8,7 @@ import { useToast } from '../../components/Toast.tsx';
 import type { ImportCounts } from '../../db/types.ts';
 import { i18n } from '../../i18n/index.ts';
 import { describeCounts } from './describeCounts.ts';
+import { SafetyCopyError, safetyErrorMessage, takeSafetyCopy } from './safetyCopies.ts';
 import {
   hasStudySettings,
   importBundle,
@@ -96,6 +97,8 @@ export function ImportDialog({
   const [deletedInFile, setDeletedInFile] = useState<NotRestored>({ decks: 0, cards: 0 });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Set when the safety copy before a replace could not be made; the next click goes on without one.
+  const [safetyProblem, setSafetyProblem] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -133,11 +136,20 @@ export function ImportDialog({
     };
   }, [db, prepared, mode, overwrite, restoreDeleted]);
 
-  const run = async () => {
+  const run = async (skipSafetyCopy = false) => {
     if (!prepared?.ok || busy) return;
     setBusy(true);
     setError(null);
     try {
+      if (mode === 'replace' && !skipSafetyCopy) {
+        try {
+          await takeSafetyCopy(db, 'pre-restore');
+        } catch (e) {
+          if (!(e instanceof SafetyCopyError)) throw e;
+          setSafetyProblem(safetyErrorMessage(e));
+          return;
+        }
+      }
       const result = await importBundle(db, prepared.bundle, {
         mode,
         overwrite,
@@ -198,12 +210,16 @@ export function ImportDialog({
           <Button
             variant={mode === 'replace' ? 'danger' : 'primary'}
             disabled={!ok || busy || preview === null}
-            onClick={() => void run()}
+            onClick={() => void run(mode === 'replace' && safetyProblem !== null)}
           >
             {busy
               ? t('dialog.working')
               : mode === 'replace'
-                ? t('dialog.replaceAll')
+                ? t(
+                    safetyProblem === null
+                      ? 'dialog.replaceAll'
+                      : 'dialog.replaceWithoutSafetyCopy',
+                  )
                 : t('dialog.import')}
           </Button>
         </>
@@ -312,6 +328,11 @@ export function ImportDialog({
               />
             </div>
           )}
+          {mode === 'replace' && (
+            <p className="text-sm" data-testid="safety-note">
+              {t('dialog.safetyNote')}
+            </p>
+          )}
           {mode === 'replace' && hasStudySettings(prepared.bundle) && (
             <p className="text-sm" data-testid="restores-settings">
               {t('dialog.restoresSettings')}
@@ -330,6 +351,15 @@ export function ImportDialog({
             </details>
           )}
         </>
+      )}
+      {mode === 'replace' && safetyProblem && (
+        <p
+          role="alert"
+          className="text-sm text-red-600 dark:text-red-400"
+          data-testid="safety-problem"
+        >
+          {safetyProblem}
+        </p>
       )}
       {error && (
         <p role="alert" className="text-sm text-red-600 dark:text-red-400">

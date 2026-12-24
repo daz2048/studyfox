@@ -1,6 +1,8 @@
 # B17 — GitHub Actions CI
 
-**Status:** Partially done (A1 in PR #36; A2 is not planned) · **Priority:** P1 · **Size:** S · **Depends on:** none · **Related:** [B11](B11-test-tiers-and-full-smoke-gate.md)
+**Status:** Done (A1 in PR #36; A2 is not planned, so nothing remains) · **Priority:** P1 · **Size:** S · **Depends on:** none · **Related:** [B11](../partially-done/B11-test-tiers-and-full-smoke-gate.md)
+
+**Delivered:** 2026-12-01, PR #36 (0.37.0).
 
 - **Goal:** run the inexpensive `npm run verify` and Chromium/mobile e2e gate on GitHub Actions without creating a second CI-only path.
   The full smoke profile stays local to conserve free Actions minutes.

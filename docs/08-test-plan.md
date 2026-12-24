@@ -4,7 +4,7 @@ Status: **T0–T6, T8 and T10 are implemented** (runner, quick loops, contracts,
 see the [progress log](#progress-log)). T7's Firefox/WebKit compatibility work is green; its dedicated browser-scale budget remains. B17 owns T1 and
 PR CI is done; scheduled smoke is deliberately not planned.
 Backlog items: [B11](../backlog/partially-done/B11-test-tiers-and-full-smoke-gate.md) (runner, profiles and smoke evidence) and
-[B17](../backlog/partially-done/B17-github-actions-ci.md) (GitHub Actions). The full smoke gate is local-only to preserve free Actions
+[B17](../backlog/done/B17-github-actions-ci.md) (GitHub Actions). The full smoke gate is local-only to preserve free Actions
 minutes; PR CI remains the inexpensive verify plus Chromium/mobile path.
 
 ## Resume contract
@@ -352,7 +352,7 @@ Add one dated entry per slice: owner, start, blocker, next action, evidence.
 Branch `feat/test-tiers-b11`. Next action: you add `.github/workflows/ci.yml` from the skeleton above, then T0 (flake runs) and T5.
 
 - **B17 A1 / T1:** the skeleton above is pinned and matches today's commands. Pick-up details now live in
-  [B17](../backlog/partially-done/B17-github-actions-ci.md). Not added: Copilot could not create `.github/workflows/**` then.
+  [B17](../backlog/done/B17-github-actions-ci.md). Not added: Copilot could not create `.github/workflows/**` then.
   [playwright.config.ts](../apps/web/playwright.config.ts) now retries once and writes the HTML report when `CI` is set (this was planned for T5).
   `CI=true` e2e passes (6 specs, 14 s) on a spare port. Evidence still owed by you: a PR with both checks green, and one deliberately red run.
 - **T2:** [scripts/test/](../scripts/test) holds the inventory ([inventory.ts](../scripts/test/inventory.ts)), runner and `npm run verify`

@@ -24,6 +24,12 @@ import {
 } from '../importExport/BackupBanner.tsx';
 import { ExportDialog } from '../importExport/ExportDialog.tsx';
 import { ImportDialog } from '../importExport/ImportDialog.tsx';
+import { SafetyCopies } from '../importExport/SafetyCopies.tsx';
+import {
+  SafetyCopyError,
+  safetyErrorMessage,
+  takeSafetyCopy,
+} from '../importExport/safetyCopies.ts';
 import { ImportFlow } from '../importExport/ImportFlow.tsx';
 import { IMPORT_ACCEPT } from '../importExport/sniffImportFile.ts';
 import { MascotPicker } from '../mascots/MascotPicker.tsx';
@@ -237,6 +243,7 @@ function BackupSection() {
       {restoreFile && (
         <ImportDialog file={restoreFile} purpose="restore" onClose={() => setRestoreFile(null)} />
       )}
+      <SafetyCopies />
     </Section>
   );
 }
@@ -560,11 +567,27 @@ function DangerSection() {
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState('');
+  // Set when the safety copy could not be made; the next click deletes without one.
+  const [safetyProblem, setSafetyProblem] = useState<string | null>(null);
 
-  const wipe = async () => {
-    await deleteAllData(db);
+  const close = () => {
     setOpen(false);
     setTyped('');
+    setSafetyProblem(null);
+  };
+
+  const wipe = async () => {
+    if (safetyProblem === null) {
+      try {
+        await takeSafetyCopy(db, 'pre-delete');
+      } catch (e) {
+        if (!(e instanceof SafetyCopyError)) throw e;
+        setSafetyProblem(safetyErrorMessage(e));
+        return;
+      }
+    }
+    await deleteAllData(db);
+    close();
     toast(t('danger.deleted'), 'success');
   };
 
@@ -583,12 +606,14 @@ function DangerSection() {
       {open && (
         <Dialog
           title={t('danger.dialogTitle')}
-          onClose={() => setOpen(false)}
+          onClose={close}
           footer={
             <>
-              <Button onClick={() => setOpen(false)}>{t('danger.cancel')}</Button>
+              <Button onClick={close}>{t('danger.cancel')}</Button>
               <Button variant="danger" disabled={typed !== 'DELETE'} onClick={() => void wipe()}>
-                {t('danger.confirmButton')}
+                {safetyProblem === null
+                  ? t('danger.confirmButton')
+                  : t('danger.deleteWithoutSafetyCopy')}
               </Button>
             </>
           }
@@ -603,6 +628,11 @@ function DangerSection() {
             data-autofocus
             autoComplete="off"
           />
+          {safetyProblem && (
+            <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+              {safetyProblem}
+            </p>
+          )}
         </Dialog>
       )}
     </section>

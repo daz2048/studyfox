@@ -181,7 +181,8 @@
     "dialogTitle": "Usunąć wszystkie dane?",
     "cancel": "Anuluj",
     "confirmButton": "Usuń wszystko",
-    "warning": "Tej operacji nie można cofnąć. Upewnij się, że masz kopię zapasową, z której można przywrócić dane, a następnie wpisz <0>DELETE</0>, aby potwierdzić.",
+    "warning": "Najpierw zapisywana jest kopia bezpieczeństwa (zobacz Ustawienia, Kopie bezpieczeństwa), ale „Wyczyść dane witryny” ją usuwa, więc upewnij się, że masz kopię zapasową, z której można przywrócić dane. Wpisz <0>DELETE</0>, aby potwierdzić.",
+    "deleteWithoutSafetyCopy": "Usuń bez kopii bezpieczeństwa",
     "typeLabel": "Wpisz DELETE, aby potwierdzić",
     "deleted": "Usunięto wszystkie dane"
   },

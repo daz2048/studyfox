@@ -174,7 +174,8 @@
     "dialogTitle": "Supprimer toutes les données ?",
     "cancel": "Annuler",
     "confirmButton": "Tout supprimer",
-    "warning": "Cette action est irréversible. Assurez-vous d’avoir une sauvegarde à partir de laquelle restaurer, puis saisissez <0>DELETE</0> pour confirmer.",
+    "warning": "Une copie de sécurité est enregistrée d’abord (voir Réglages, Copies de sécurité), mais « Effacer les données du site » la supprime ; assurez-vous donc d’avoir une sauvegarde à partir de laquelle restaurer. Saisissez <0>DELETE</0> pour confirmer.",
+    "deleteWithoutSafetyCopy": "Supprimer sans copie de sécurité",
     "typeLabel": "Saisissez DELETE pour confirmer",
     "deleted": "Toutes les données ont été supprimées"
   },

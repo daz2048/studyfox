@@ -1,6 +1,6 @@
 # B27 — Study history: sessions, restudy, trouble cards, card history, year calendar, insights
 
-**Status:** Done (awaiting PR) · **Priority:** P2 · **Size:** L · **Depends on:** none · **Related:**
+**Status:** Done (PR #30) · **Priority:** P2 · **Size:** L · **Depends on:** none · **Related:**
 [B19](../to-do/B19-coming-soon-triage.md) (`history` was a "coming soon" placeholder), [B7](../to-do/B07-study-polish.md) (study scope),
 [B22](../to-do/B22-translation-review-and-completion.md) (the new text is English-only in the other five languages so far)
 

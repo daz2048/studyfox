@@ -36,36 +36,36 @@ changes whenever you re-rank; priority changes only when the reason for it chang
 
 ### To do (ranked)
 
-| Rank | ID                                                    | Item                                                             | Priority | Size | Depends on                                                |
-| ---- | ----------------------------------------------------- | ---------------------------------------------------------------- | -------- | ---- | --------------------------------------------------------- |
-| 4    | [B16](to-do/B16-always-on-start-service.md)           | Always-on start service: survives terminal, restarts with notice | P2       | M    | none; V1–V7 built, V8–V10 open                            |
-| 5    | [B3](to-do/B03-print-pdf.md)                          | Print / save as PDF                                              | P2       | S    | none                                                      |
-| 6    | [B7](to-do/B07-study-polish.md)                       | Study polish: hints, hide options, study scope                   | P2       | S–M  | none                                                      |
-| 7    | [B18](to-do/B18-offline-awareness.md)                 | Offline awareness: connection popups, pause option               | P2       | M    | none; planned, nothing built                              |
-| 8    | [B13](to-do/B13-import-automation.md)                 | Import automation: new exports, images, folder pick              | P2       | M    | B12 S3                                                    |
-| 9    | [B22](to-do/B22-translation-review-and-completion.md) | Translation review and completion (AI hand-off prompt)           | P2       | M    | none; B21 is built                                        |
-| 11   | [B2](to-do/B02-image-questions.md)                    | Image questions: label editor and study kind                     | P3       | L    | rescued data decides                                      |
-| 12   | [B6](to-do/B06-practice-test-without-ai.md)           | Practice test without AI                                         | P3       | M    | none                                                      |
-| 13   | [B8](to-do/B08-notes.md)                              | Notes                                                            | P3       | M    | real export contains notes                                |
-| 14   | [B9](to-do/B09-optional-ai-byok.md)                   | Optional AI, bring your own key                                  | P3       | L    | provider and key ADR (blocked)                            |
-| 15   | [B10](to-do/B10-native-windows-support.md)            | Native Windows support                                           | P3       | M    | none; independent, do B11 T2 first                        |
-| 16   | [B19](to-do/B19-coming-soon-triage.md)                | Turn "coming soon" requests into decisions                       | P3       | S    | none; fed by GitHub issues                                |
-| 17   | [B23](to-do/B23-mobile-follow-ups.md)                 | Mobile follow-ups: moving cards to a phone, gestures, nav        | P3       | M    | real phone use decides                                    |
-| 18   | [B25](social/B25-social.md)                           | Social: friends, feed, leagues, groups, shared decks, challenges | P3       | L    | ADR 0010 proposed; local sharing done in current worktree |
+| Rank | ID                                                    | Item                                                             | Priority | Size | Depends on                                       |
+| ---- | ----------------------------------------------------- | ---------------------------------------------------------------- | -------- | ---- | ------------------------------------------------ |
+| 4    | [B16](to-do/B16-always-on-start-service.md)           | Always-on start service: survives terminal, restarts with notice | P2       | M    | none; V1–V7 built, V8–V10 open                   |
+| 5    | [B3](to-do/B03-print-pdf.md)                          | Print / save as PDF                                              | P2       | S    | none                                             |
+| 6    | [B7](to-do/B07-study-polish.md)                       | Study polish: hide options, study scope (hints built in B24)     | P2       | S–M  | none                                             |
+| 7    | [B18](to-do/B18-offline-awareness.md)                 | Offline awareness: connection popups, pause option               | P2       | M    | none; planned, nothing built                     |
+| 8    | [B13](to-do/B13-import-automation.md)                 | Import automation: new exports, images, folder pick              | P2       | M    | B12 S3                                           |
+| 9    | [B22](to-do/B22-translation-review-and-completion.md) | Translation review and completion (AI hand-off prompt)           | P2       | M    | none; B21 is built                               |
+| 11   | [B2](to-do/B02-image-questions.md)                    | Image questions: label editor and study kind                     | P3       | L    | rescued data decides                             |
+| 12   | [B6](to-do/B06-practice-test-without-ai.md)           | Practice test without AI                                         | P3       | M    | none                                             |
+| 13   | [B8](to-do/B08-notes.md)                              | Notes                                                            | P3       | M    | real export contains notes                       |
+| 14   | [B9](to-do/B09-optional-ai-byok.md)                   | Optional AI, bring your own key                                  | P3       | L    | provider and key ADR (blocked)                   |
+| 15   | [B10](to-do/B10-native-windows-support.md)            | Native Windows support                                           | P3       | M    | none; independent, do B11 T2 first               |
+| 16   | [B19](to-do/B19-coming-soon-triage.md)                | Turn "coming soon" requests into decisions                       | P3       | S    | none; fed by GitHub issues                       |
+| 17   | [B23](to-do/B23-mobile-follow-ups.md)                 | Mobile follow-ups: moving cards to a phone, gestures, nav        | P3       | M    | real phone use decides                           |
+| 18   | [B25](social/B25-social.md)                           | Social: friends, feed, leagues, groups, shared decks, challenges | P3       | L    | ADR 0010 proposed; local sharing merged (PR #39) |
 
 ### Partially done
 
-| Rank | ID                                                                | Item                                                         | Priority | Size | Delivered here                                                                                                                                                                | Remaining                                            |
-| ---- | ----------------------------------------------------------------- | ------------------------------------------------------------ | -------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| 1    | [B11](partially-done/B11-test-tiers-and-full-smoke-gate.md)       | Test tiers and full smoke gate                               | P1       | L    | T2–T4 (PR #6); T0 and T5 (PR #7), both merged; T6 `first-run`, `import-edge` (PR #9), `security` (PR #10), `migration` (PR #11), `study-keyboard` (PR #15), `search` (PR #21) | T6 (3 specs), T7, T8, T10                            |
-| 2    | [B17](partially-done/B17-github-actions-ci.md)                    | GitHub Actions: PR CI, weekly smoke and dependency audit     | P1       | S–M  | A1: PR CI on GitHub Actions, within the free minutes budget (PR #36)                                                                                                          | A2 weekly smoke and audit (needs B11 T7–T8)          |
-| 3    | [B12](partially-done/B12-automatic-backups-and-restore-safety.md) | Automatic backups and restore safety                         | P1       | L    | B12 S1 verified backup core and manifest (this PR)                                                                                                                            | S2–S8 safety copies, linked folders and later slices |
-| 20   | [B15](partially-done/B15-themes-and-weather-scenery.md)           | Themes: weather scenery, motion control, auto theme          | P3       | L    | T1 (light, dark, device; Studyfox PR); palettes, scenery, live weather and the Home chip built (T2, T3); T4, T5 open                                                          | T2–T5                                                |
-| 9    | [B4](partially-done/B04-csv-tsv-import-and-export.md)             | CSV/TSV/Anki text import and export                          | P2       | M    | File, paste and Anki-text/CSV import with preview, and Anki-text/CSV export (awaiting PR)                                                                                     | Native Anki check                                    |
-| 14   | [B14](partially-done/B14-anki-package-apkg.md)                    | Anki package (.apkg) export and import                       | P3       | L    | A1 export and A2 import, legacy format, content only (awaiting PR)                                                                                                            | Native Anki check                                    |
-| 10   | [B24](partially-done/B24-gizmo-gamification.md)                   | Motivation: Gems and shop; XP, solo leagues, monsters remain | P2       | L    | Gems, shop, hints and streak protection (awaiting PR)                                                                                                                         | XP, collection, badges, leagues                      |
+| Rank | ID                                                                | Item                                                         | Priority | Size | Delivered here                                                                                                                        | Remaining                                       |
+| ---- | ----------------------------------------------------------------- | ------------------------------------------------------------ | -------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| 1    | [B11](partially-done/B11-test-tiers-and-full-smoke-gate.md)       | Test tiers and full smoke gate                               | P1       | L    | T0–T6, T8 and T10: runner, guards, browser specs, local `npm run smoke` with exact-worktree evidence and coverage floors (PRs #6–#42) | T7 browser-scale budget (2,200 cards)           |
+| 2    | [B12](partially-done/B12-automatic-backups-and-restore-safety.md) | Automatic backups and restore safety                         | P1       | L    | S1 verified backup core and manifest (PR #32); S2 safety snapshots before a replace-restore and Delete all data, with undo (PR #46)   | S3–S8 linked folder, automatic backups, restore |
+| 20   | [B15](partially-done/B15-themes-and-weather-scenery.md)           | Themes: weather scenery, motion control, auto theme          | P3       | L    | T1 (light, dark, device; Studyfox PR); palettes, scenery, live weather and the Home chip built (T2, T3); T4, T5 open                  | T4–T5                                           |
+| 9    | [B4](partially-done/B04-csv-tsv-import-and-export.md)             | CSV/TSV/Anki text import and export                          | P2       | M    | File, paste and Anki-text/CSV import with preview, and Anki-text/CSV export (PR #27)                                                  | Native Anki check                               |
+| 14   | [B14](partially-done/B14-anki-package-apkg.md)                    | Anki package (.apkg) export and import                       | P3       | L    | A1 export and A2 import, legacy format, content only (PR #27)                                                                         | Native Anki check                               |
+| 10   | [B24](partially-done/B24-gizmo-gamification.md)                   | Motivation: Gems and shop; XP, solo leagues, monsters remain | P2       | L    | Gems, shop, hints and streak protection (PR #31)                                                                                      | XP, collection, badges, leagues                 |
 
-Items arrive here with their first merged slice (B12 and B13 are also sliced but have not landed yet; B4 and B14 are built, awaiting their PR).
+Items arrive here with their first merged slice (B13 is also sliced but has not landed yet). B17 is done: PR CI shipped and the weekly smoke was dropped
+to stay within the free Actions minutes.
 
 ### Done
 
@@ -73,10 +73,11 @@ Items arrive here with their first merged slice (B12 and B13 are also sliced but
 | --------------------------------------------------- | ----------------------------------------------------- | -------- | ---- | --------------------------- |
 | [B1](done/B01-editors-for-native-card-types.md)     | Editors for multi-select, order, match and true/false | P2       | M    | PR #2, 2026-11-30           |
 | [B5](done/B05-data-integrity-gaps.md)               | Data-integrity gaps (a–d)                             | P1       | M    | PR #3 and PR #4, 2026-11-30 |
-| [B20](done/B20-choosable-mascots.md)                | Choosable home-page mascots, built-in and uploaded    | P3       | M    | awaiting PR, 2026-11-30     |
-| [B21](done/B21-interface-languages.md)              | Interface languages: en, fr, pl, es, de, uk           | P2       | L    | awaiting PR, 2026-11-30     |
+| [B17](done/B17-github-actions-ci.md)                | GitHub Actions: thrifty PR CI                         | P1       | S    | PR #36, 2026-12-01          |
+| [B20](done/B20-choosable-mascots.md)                | Choosable home-page mascots, built-in and uploaded    | P3       | M    | PR #16, 2026-11-30          |
+| [B21](done/B21-interface-languages.md)              | Interface languages: en, fr, pl, es, de, uk           | P2       | L    | PR #18, 2026-11-30          |
 | [B26](done/B26-search-across-decks-and-subdecks.md) | Search across decks and subdecks                      | P2       | L    | PR #29, 2026-11-30          |
-| [B27](done/B27-study-history.md)                    | Study history: sessions, restudy, trouble cards       | P2       | L    | awaiting commit, 2026-12-01 |
+| [B27](done/B27-study-history.md)                    | Study history: sessions, restudy, trouble cards       | P2       | L    | PR #30, 2026-12-01          |
 
 Also built, without a backlog item: native true/false, multi-select, order and match study questions; `ExportBundle` v4 (study settings in
 backups; deleted decks and cards stay deleted and keep their review history); remote images blocked; the in-session question-style switch
@@ -84,21 +85,18 @@ backups; deleted decks and cards stay deleted and keep their review history); re
 
 ## Suggested order
 
-1. **Finish B11's remaining slices:** T6 (three of nine browser specs left, one PR each), T7–T8 (scale and cross-browser, smoke evidence); T0 and T5 are done. T10 is optional. The runner, quick
-   loop, contracts and guards merged in PR #6.
-2. **B17 A2** (weekly smoke and audit) waits until B11 T7–T8 supply the nightly smoke profile; A1 (PR CI) is done. Keep it weekly to stay within the
-   free Actions minutes.
-3. **B12** slices S1–S3 (verified backup core, safety snapshots, linked folder), **before you import your real Gizmo bundle**. Once real data is in
-   and you study, the app holds history that exists nowhere else; today the only protection is remembering to click Export. S2 alone closes the
-   one destructive path with no undo. Then S4–S6 (images, automatic triggers, restore assistant) and S7 (CLI check).
-4. **B3** print / PDF: small, and doubles as a human-readable copy.
-5. **B7** hints and study scope: small study-quality wins that need no AI.
-6. **B18** offline awareness: popups for lost and restored connection with a continue-or-pause choice. Editing offline is safe (all data is local,
+1. **Finish B11:** only T7 (the real-browser 2,200-card budget) remains; T0–T6, T8 and T10 are built, and full smoke stays local.
+2. **B12** slice S3 (linked backup folder), **before you rely on your real Gizmo bundle**. S1 (verified backups) and S2 (safety copies that undo a
+   replace-restore or Delete all data) are done, but the safety copies live in browser storage that "Clear site data" also empties; only a linked folder
+   or a saved file survives that. Then S4–S6 (images, automatic triggers, restore assistant) and S7 (CLI check).
+3. **B3** print / PDF: small, and doubles as a human-readable copy.
+4. **B7** hide options and study scope: small study-quality wins that need no AI (hints are built in B24).
+5. **B18** offline awareness: popups for lost and restored connection with a continue-or-pause choice. Editing offline is safe (all data is local,
    nothing to sync), so it adds awareness, not a limited mode; it also gives B9 and B15 their shared online signal.
-7. **B13**, then **B2**, **B6**, **B8**, **B9** as the rescued data and your needs dictate. B4 and B14 are built: check an export in a real Anki and record the version
+6. **B13**, then **B2**, **B6**, **B8**, **B9** as the rescued data and your needs dictate. B4 and B14 are built: check an export in a real Anki and record the version
    in their files.
-8. **B25 Social** is parked at phase 0 for the authenticated service. Its local progress/deck sharing
-   slice is implemented in the current worktree. The self-contained planning folder is [B25 Social](social/).
+7. **B25 Social** is parked at phase 0 for the authenticated service. Its local progress/deck sharing
+   slice is merged (PR #39). The self-contained planning folder is [B25 Social](social/).
 
 Re-rank after the rescue: once a real bundle exists, `typeHistogram()` in
 [bundleStats.ts](../tools/gizmo-export/src/normalize/bundleStats.ts) shows which card types you actually use. If nearly all are Q&A or

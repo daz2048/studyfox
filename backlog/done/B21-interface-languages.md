@@ -1,6 +1,6 @@
 # B21 — Interface languages: English, French, Polish, Spanish, German, Ukrainian
 
-**Status:** Done (awaiting commit and PR) · **Priority:** P2 · **Size:** L · **Depends on:** none · **Related:** [B22](../to-do/B22-translation-review-and-completion.md) (review and gaps),
+**Status:** Done (PR #18) · **Priority:** P2 · **Size:** L · **Depends on:** none · **Related:** [B22](../to-do/B22-translation-review-and-completion.md) (review and gaps),
 [B15](../partially-done/B15-themes-and-weather-scenery.md) (the theme pattern this copies)
 
 **Delivered:** 2026-11-30, in the working tree; to be committed with the user's approval.

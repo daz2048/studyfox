@@ -4,14 +4,14 @@ Status legend: ✅ done · 🟡 built, needs your input/verification · ⏳ not 
 
 ## Phase 0 — Bootstrap + data rescue
 
-| Item                                                                                 | Status                                                                                                                     |
-| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| Repo scaffold, tooling, docs, verify script                                          | ✅ (PR CI in [ci.yml](../.github/workflows/ci.yml); weekly run: [B17](../backlog/partially-done/B17-github-actions-ci.md)) |
-| `core` bundle schema, content helpers, scheduler wrapper, question engine (29 tests) | ✅                                                                                                                         |
-| `gizmo-export` recursive capture, lossless snapshots, mapper, media and verification | 🟡 exercised against real Gizmo; final PR verification pending                                                             |
-| Send Gizmo the data request ([gizmo-data-request.md](gizmo-data-request.md))         | ⏳ you                                                                                                                     |
-| `imports_gizmo_ai` dated archive and four generated public-deck bundles              | 🟡 first snapshot created; no unsupported cards or missing media                                                           |
-| Commit and open the reviewed rescue/public-catalog PR                                | ⏳ after `npm run verify` and Playwright pass                                                                              |
+| Item                                                                                 | Status                                                                                                                       |
+| ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| Repo scaffold, tooling, docs, verify script                                          | ✅ (PR CI in [ci.yml](../.github/workflows/ci.yml); full smoke stays local: [B17](../backlog/done/B17-github-actions-ci.md)) |
+| `core` bundle schema, content helpers, scheduler wrapper, question engine (29 tests) | ✅                                                                                                                           |
+| `gizmo-export` recursive capture, lossless snapshots, mapper, media and verification | 🟡 exercised against real Gizmo; final PR verification pending                                                               |
+| Send Gizmo the data request ([gizmo-data-request.md](gizmo-data-request.md))         | ⏳ you                                                                                                                       |
+| `imports_gizmo_ai` dated archive and four generated public-deck bundles              | 🟡 first snapshot created; no unsupported cards or missing media                                                             |
+| Commit and open the reviewed rescue/public-catalog PR                                | ⏳ after `npm run verify` and Playwright pass                                                                                |
 
 **Accept:** every owned deck/card endpoint is recursively captured; every direct card and image is
 reconciled; the exact source snapshot records other material; bundles are zod-valid with 0 unmapped

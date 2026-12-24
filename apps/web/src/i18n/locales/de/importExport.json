@@ -81,7 +81,9 @@
       "bringBackHint": "Ihre bisherigen Wiederholungen zählen weiterhin in deiner Statistik. Ihr Zeitplan stammt aus der Datei, Karten ohne Zeitplan starten also als neu."
     },
     "restoresSettings": "Die in dieser Datei gespeicherten Lerneinstellungen werden ebenfalls wiederhergestellt.",
-    "importFailed": "Der Import ist fehlgeschlagen und es wurde nichts geändert: {{message}}"
+    "importFailed": "Der Import ist fehlgeschlagen und es wurde nichts geändert: {{message}}",
+    "replaceWithoutSafetyCopy": "Ohne Sicherheitskopie ersetzen",
+    "safetyNote": "Zuerst wird eine Sicherheitskopie deiner aktuellen Daten gespeichert, sodass du dies in den Einstellungen rückgängig machen kannst."
   },
   "toast": {
     "restored": "Wiederhergestellt: {{decks}} und {{cards}}",
@@ -182,6 +184,23 @@
       "bundleChanged": "Kartendatei geändert: {{name}} ({{decks}}, {{cards}}).",
       "backupAdded": "Sicherungsdatei hinzugefügt: {{name}} ({{decks}}, {{cards}}).",
       "backupChanged": "Sicherungsdatei geändert: {{name}} ({{decks}}, {{cards}})."
+    }
+  },
+  "safety": {
+    "title": "Sicherheitskopien",
+    "help": "Vor einer Wiederherstellung oder „Alle Daten löschen“ wird eine Kopie deiner Karten, deines Verlaufs und deiner Bilder in diesem Browser gespeichert. Die letzten 3 bleiben erhalten. „Websitedaten löschen“ entfernt sie ebenfalls, bewahre also zusätzlich eine eigene Sicherungsdatei auf.",
+    "none": "Noch keine Sicherheitskopien.",
+    "itemRestore": "{{when}}: vor einer Wiederherstellung ({{decks}}, {{cards}})",
+    "itemDelete": "{{when}}: vor dem Löschen aller Daten ({{decks}}, {{cards}})",
+    "restore": "Diese Kopie wiederherstellen",
+    "restoreAnyway": "Ohne Sicherheitskopie wiederherstellen",
+    "restored": "Aus einer Sicherheitskopie wiederhergestellt: {{decks}} und {{cards}}",
+    "confirmTitle": "Diese Sicherheitskopie wiederherstellen?",
+    "confirmBody": "Dadurch wird alles in deiner Bibliothek durch die Kopie vom {{when}} ersetzt. Zuerst wird eine neue Sicherheitskopie des aktuellen Stands gespeichert, sodass du zurückwechseln kannst.",
+    "errors": {
+      "unavailable": "Dieser Browser hat keinen privaten Dateispeicher, daher kann keine Sicherheitskopie gespeichert werden. Mach nur weiter, wenn du eine Sicherungsdatei hast.",
+      "failed": "Die Sicherheitskopie konnte nicht gespeichert werden ({{detail}}). Mach nur weiter, wenn du eine Sicherungsdatei hast.",
+      "unreadable": "Diese Sicherheitskopie fehlt oder ist beschädigt ({{detail}})."
     }
   }
 }

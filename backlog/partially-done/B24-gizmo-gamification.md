@@ -1,6 +1,6 @@
 # B24 — Gizmo-style motivation: XP and levels, gems and a shop, solo leagues, monster collection
 
-**Status:** Partially done (Gems and shop built; awaiting PR) · **Priority:** P2 · **Size:** L · **Depends on:** none to start (the streak,
+**Status:** Partially done (Gems and shop built in PR #31) · **Priority:** P2 · **Size:** L · **Depends on:** none to start (the streak,
 review logs and profile already exist) · **Related:** [B15](B15-themes-and-weather-scenery.md), [B20](../done/B20-choosable-mascots.md)
 
 **Pick-up contract.** Read [AGENTS.md](../../AGENTS.md). Anything stored goes in Dexie with a new `version(n)` and a migration test; anything in

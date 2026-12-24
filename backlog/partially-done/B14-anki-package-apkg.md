@@ -83,7 +83,7 @@ Dependencies are recorded in [ADR 0009](../../docs/adr/0009-anki-packages-fflate
 
 ## Progress log
 
-| Slice | Status | Date       | PR / note                                  |
-| ----- | ------ | ---------- | ------------------------------------------ |
-| A1    | built  | 2026-11-30 | awaiting PR; native Anki acceptance open   |
-| A2    | built  | 2026-11-30 | awaiting PR; content only, cards start new |
+| Slice | Status | Date       | PR / note                             |
+| ----- | ------ | ---------- | ------------------------------------- |
+| A1    | built  | 2026-11-30 | PR #27; native Anki acceptance open   |
+| A2    | built  | 2026-11-30 | PR #27; content only, cards start new |

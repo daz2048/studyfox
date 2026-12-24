@@ -1,6 +1,6 @@
 # B12 — Automatic backups and restore safety
 
-**Status:** Partially done (S1 in PR #32; S2–S8 open) · **Priority:** P1 · **Size:** L (eight slices, S1–S8) · **Depends on:** none to start; slices S3 onwards get their browser specs on the [B11](../partially-done/B11-test-tiers-and-full-smoke-gate.md) T5 harness, but can ship with unit tests first · **Related:** [B13](../to-do/B13-import-automation.md), [B4](../partially-done/B04-csv-tsv-import-and-export.md), [B3](../to-do/B03-print-pdf.md), [B14](../partially-done/B14-anki-package-apkg.md), [B5](../done/B05-data-integrity-gaps.md)
+**Status:** Partially done (S1 in PR #32, S2 in PR #46; S3–S8 open) · **Priority:** P1 · **Size:** L (eight slices, S1–S8) · **Depends on:** none to start; slices S3 onwards get their browser specs on the [B11](../partially-done/B11-test-tiers-and-full-smoke-gate.md) T5 harness, but can ship with unit tests first · **Related:** [B13](../to-do/B13-import-automation.md), [B4](../partially-done/B04-csv-tsv-import-and-export.md), [B3](../to-do/B03-print-pdf.md), [B14](../partially-done/B14-anki-package-apkg.md), [B5](../done/B05-data-integrity-gaps.md)
 
 **Pick-up contract.** Read this file, [AGENTS.md](../../AGENTS.md) and [03-data-model.md](../../docs/03-data-model.md). Check the branch and worktree and keep unrelated
 changes. Take the lowest open slice in the [progress log](#progress-log) whose dependencies are done; one slice per PR. Never commit or push without
@@ -31,7 +31,7 @@ Also answers: _"do we only use the Anki format, or others too?"_ See [Decision: 
   back cards with image placeholders unless `data/media/` is loaded separately through
   [mediaFolder.ts](../../apps/web/src/features/importExport/mediaFolder.ts) (hash-checked, but a manual pick: a folder in Chromium, a multi-file
   selection elsewhere). No backup path writes image files.
-- **Destructive paths have no safety copy.** Restore → Replace wipes first; Settings → Delete all data (`deleteAllData` in
+- **Destructive paths had no safety copy (fixed by S2).** Restore → Replace wipes first; Settings → Delete all data (`deleteAllData` in
   [counts.ts](../../apps/web/src/db/repositories/counts.ts)) clears every table including settings. The dialogs say "make sure you have a backup".
 - **No retention, no change detection, no tab coordination.** Every backup is a new timestamped file you manage; two identical backups are
   written twice; two tabs could back up at once.
@@ -349,6 +349,13 @@ Each slice is one PR. Sizes: S a few files, M a feature with UI and tests. Prior
 - **Accept:** replace-restore and Delete all data first write and verify a snapshot; a snapshot failure blocks the action unless you override; "Undo
   restore" returns counts to exactly what they were; at most 3 are kept; the UI copy says OPFS does not survive "Clear site data".
 - **Tests:** unit with fake-indexeddb and an in-memory sink; extend the Chromium round-trip spec with restore → undo → counts identical.
+- **As built:** `opfsSink` (`features/importExport/opfsSink.ts`, directory `safety-copies`) is a `keepsSets` sink; `safetyCopies.ts` has `takeSafetyCopy`
+  (verified, images included, newest `MAX_SAFETY_COPIES = 3` kept), `listSafetyCopies` and `restoreSafetyCopy`. A library with no content needs no copy;
+  where OPFS is missing or the write fails, `SafetyCopyError` blocks the action until the user chooses "without a safety copy". Reasons `pre-restore` and
+  `pre-delete` skip the `lastBackupAt` and verified-backup records, so a copy that "Clear site data" would also delete never silences the backup reminder.
+  A copy of data identical to the newest copy is not written twice. Undo is `restoreSafetyCopy`, which first takes its own `pre-restore` copy. Settings →
+  Backup lists the copies (`SafetyCopies.tsx`). Delete all data also clears settings, which a copy does not carry, apart from the study settings, mascot
+  choice and name it restores.
 
 ### S3 — Linked backup folder (M, P1)
 
@@ -438,13 +445,13 @@ to `done/` with the last).
 
 ## Progress log
 
-| Slice | Status             | Date       | PR / note                                                                                        |
-| ----- | ------------------ | ---------- | ------------------------------------------------------------------------------------------------ |
-| S1    | built, awaiting PR | 2026-12-01 | PR #32. Manifest sidecar, `sourceUrl` query dropped, ADR 0011; no `ExportBundle` or Dexie change |
-| S2    | open               |            |                                                                                                  |
-| S3    | open               |            |                                                                                                  |
-| S4    | open               |            |                                                                                                  |
-| S5    | open               |            |                                                                                                  |
-| S6    | open               |            |                                                                                                  |
-| S7    | open               |            |                                                                                                  |
-| S8    | open               |            | optional                                                                                         |
+| Slice | Status | Date       | PR / note                                                                                                                             |
+| ----- | ------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| S1    | built  | 2026-12-01 | PR #32. Manifest sidecar, `sourceUrl` query dropped, ADR 0011; no `ExportBundle` or Dexie change                                      |
+| S2    | built  | 2026-12-24 | PR #46. OPFS sink, safety copies before replace-restore and Delete all data, undo list in Settings; no `ExportBundle` or Dexie change |
+| S3    | open   |            |                                                                                                                                       |
+| S4    | open   |            |                                                                                                                                       |
+| S5    | open   |            |                                                                                                                                       |
+| S6    | open   |            |                                                                                                                                       |
+| S7    | open   |            |                                                                                                                                       |
+| S8    | open   |            | optional                                                                                                                              |

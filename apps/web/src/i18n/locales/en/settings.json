@@ -173,7 +173,8 @@
     "dialogTitle": "Delete all data?",
     "cancel": "Cancel",
     "confirmButton": "Delete everything",
-    "warning": "This cannot be undone. Make sure you have a backup you can restore from, then type <0>DELETE</0> to confirm.",
+    "warning": "A safety copy is saved first (see Settings, Safety copies), but “Clear site data” removes it, so make sure you have a backup you can restore from. Type <0>DELETE</0> to confirm.",
+    "deleteWithoutSafetyCopy": "Delete without a safety copy",
     "typeLabel": "Type DELETE to confirm",
     "deleted": "All data deleted"
   },

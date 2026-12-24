@@ -3,6 +3,16 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
+## 0.45.0 — Safety copies you can undo
+
+_2026-12-24 · PR #46_
+
+- Before a restore that replaces your data, or "Delete all data", Studyfox now saves a verified copy of your cards, history and images inside this browser.
+- Settings → Backup lists the last 3 safety copies, each with a button to restore it. Restoring one first saves another copy, so you can switch back.
+- If a safety copy cannot be saved, the action stops until you choose to go on without one.
+- "Clear site data" also deletes safety copies, so keep your own backup file as well.
+- Tidied the backlog: it now shows what has merged, and the finished GitHub Actions item moved to Done.
+
 ## 0.44.0 — Live Gizmo deck sync
 
 _2026-12-15 · PR #45_

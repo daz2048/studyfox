@@ -83,7 +83,9 @@
       "bringBackHint": "Their past reviews still count in your stats. Their schedule comes from the file, so cards without one start as new."
     },
     "restoresSettings": "The study settings saved in this file are restored too.",
-    "importFailed": "Import failed and nothing was changed: {{message}}"
+    "importFailed": "Import failed and nothing was changed: {{message}}",
+    "replaceWithoutSafetyCopy": "Replace without a safety copy",
+    "safetyNote": "A safety copy of your current data is saved first, so you can undo this in Settings."
   },
   "toast": {
     "restored": "Restored {{decks}} and {{cards}}",
@@ -290,6 +292,23 @@
       "bundleChanged": "Card file changed: {{name}} ({{decks}}, {{cards}}).",
       "backupAdded": "Backup file added: {{name}} ({{decks}}, {{cards}}).",
       "backupChanged": "Backup file changed: {{name}} ({{decks}}, {{cards}})."
+    }
+  },
+  "safety": {
+    "title": "Safety copies",
+    "help": "Before a restore or “Delete all data”, a copy of your cards, history and images is saved inside this browser. The last 3 are kept. “Clear site data” deletes them too, so keep your own backup file as well.",
+    "none": "No safety copies yet.",
+    "itemRestore": "{{when}}: before a restore ({{decks}}, {{cards}})",
+    "itemDelete": "{{when}}: before deleting all data ({{decks}}, {{cards}})",
+    "restore": "Restore this copy",
+    "restoreAnyway": "Restore without a safety copy",
+    "restored": "Restored {{decks}} and {{cards}} from a safety copy",
+    "confirmTitle": "Restore this safety copy?",
+    "confirmBody": "This replaces everything in your library with the copy from {{when}}. A new safety copy of what is there now is saved first, so you can switch back.",
+    "errors": {
+      "unavailable": "This browser has no private file storage, so no safety copy can be saved. Go on only if you have a backup file.",
+      "failed": "The safety copy could not be saved ({{detail}}). Go on only if you have a backup file.",
+      "unreadable": "This safety copy is missing or damaged ({{detail}})."
     }
   }
 }
