@@ -1,8 +1,8 @@
 # B10 — Native Windows support
 
-**Status:** To do · **Priority:** P3 · **Size:** M (estimated 2–4 engineering days) · **Depends on:** none · **Related:** [B11](../partially-done/B11-test-tiers-and-full-smoke-gate.md)
+**Status:** To do · **Priority:** P3 · **Size:** M (estimated 2–4 engineering days) · **Depends on:** none · **Related:** [B11](../done/B11-test-tiers-and-full-smoke-gate.md)
 
-Independent of feature-parity work; prioritise it when native Windows support becomes a goal. [B11](../partially-done/B11-test-tiers-and-full-smoke-gate.md)
+Independent of feature-parity work; prioritise it when native Windows support becomes a goal. [B11](../done/B11-test-tiers-and-full-smoke-gate.md)
 T2 makes `verify` Bash-free; do the Windows work without duplicating that runner.
 
 - **Goal:** support developing and running the whole repo on native Windows 10/11 (PowerShell or Command Prompt), while preserving the

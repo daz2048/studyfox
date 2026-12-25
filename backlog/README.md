@@ -57,7 +57,6 @@ changes whenever you re-rank; priority changes only when the reason for it chang
 
 | Rank | ID                                                                | Item                                                         | Priority | Size | Delivered here                                                                                                                                                                                           | Remaining                                |
 | ---- | ----------------------------------------------------------------- | ------------------------------------------------------------ | -------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| 1    | [B11](partially-done/B11-test-tiers-and-full-smoke-gate.md)       | Test tiers and full smoke gate                               | P1       | L    | T0–T6, T8 and T10: runner, guards, browser specs, local `npm run smoke` with exact-worktree evidence and coverage floors (PRs #6–#42)                                                                    | T7 browser-scale budget (2,200 cards)    |
 | 2    | [B12](partially-done/B12-automatic-backups-and-restore-safety.md) | Automatic backups and restore safety                         | P1       | L    | S1 verified backup core and manifest (PR #32); S2 safety snapshots before a replace-restore and Delete all data, with undo (PR #46); S3 linked backup folder in Chrome and Edge, with Reconnect (PR #47) | S4–S8 images, automatic backups, restore |
 | 20   | [B15](partially-done/B15-themes-and-weather-scenery.md)           | Themes: weather scenery, motion control, auto theme          | P3       | L    | T1 (light, dark, device; Studyfox PR); palettes, scenery, live weather and the Home chip built (T2, T3); T4, T5 open                                                                                     | T4–T5                                    |
 | 9    | [B4](partially-done/B04-csv-tsv-import-and-export.md)             | CSV/TSV/Anki text import and export                          | P2       | M    | File, paste and Anki-text/CSV import with preview, and Anki-text/CSV export (PR #27)                                                                                                                     | Native Anki check                        |
@@ -69,15 +68,16 @@ to stay within the free Actions minutes.
 
 ### Done
 
-| ID                                                  | Item                                                  | Priority | Size | Delivered                   |
-| --------------------------------------------------- | ----------------------------------------------------- | -------- | ---- | --------------------------- |
-| [B1](done/B01-editors-for-native-card-types.md)     | Editors for multi-select, order, match and true/false | P2       | M    | PR #2, 2026-11-30           |
-| [B5](done/B05-data-integrity-gaps.md)               | Data-integrity gaps (a–d)                             | P1       | M    | PR #3 and PR #4, 2026-11-30 |
-| [B17](done/B17-github-actions-ci.md)                | GitHub Actions: thrifty PR CI                         | P1       | S    | PR #36, 2026-12-01          |
-| [B20](done/B20-choosable-mascots.md)                | Choosable home-page mascots, built-in and uploaded    | P3       | M    | PR #16, 2026-11-30          |
-| [B21](done/B21-interface-languages.md)              | Interface languages: en, fr, pl, es, de, uk           | P2       | L    | PR #18, 2026-11-30          |
-| [B26](done/B26-search-across-decks-and-subdecks.md) | Search across decks and subdecks                      | P2       | L    | PR #29, 2026-11-30          |
-| [B27](done/B27-study-history.md)                    | Study history: sessions, restudy, trouble cards       | P2       | L    | PR #30, 2026-12-01          |
+| ID                                                  | Item                                                  | Priority | Size | Delivered                      |
+| --------------------------------------------------- | ----------------------------------------------------- | -------- | ---- | ------------------------------ |
+| [B1](done/B01-editors-for-native-card-types.md)     | Editors for multi-select, order, match and true/false | P2       | M    | PR #2, 2026-11-30              |
+| [B5](done/B05-data-integrity-gaps.md)               | Data-integrity gaps (a–d)                             | P1       | M    | PR #3 and PR #4, 2026-11-30    |
+| [B11](done/B11-test-tiers-and-full-smoke-gate.md)   | Test tiers and full smoke gate                        | P1       | L    | PRs #6–#42 and #48, 2026-12-25 |
+| [B17](done/B17-github-actions-ci.md)                | GitHub Actions: thrifty PR CI                         | P1       | S    | PR #36, 2026-12-01             |
+| [B20](done/B20-choosable-mascots.md)                | Choosable home-page mascots, built-in and uploaded    | P3       | M    | PR #16, 2026-11-30             |
+| [B21](done/B21-interface-languages.md)              | Interface languages: en, fr, pl, es, de, uk           | P2       | L    | PR #18, 2026-11-30             |
+| [B26](done/B26-search-across-decks-and-subdecks.md) | Search across decks and subdecks                      | P2       | L    | PR #29, 2026-11-30             |
+| [B27](done/B27-study-history.md)                    | Study history: sessions, restudy, trouble cards       | P2       | L    | PR #30, 2026-12-01             |
 
 Also built, without a backlog item: native true/false, multi-select, order and match study questions; `ExportBundle` v4 (study settings in
 backups; deleted decks and cards stay deleted and keep their review history); remote images blocked; the in-session question-style switch
@@ -85,17 +85,16 @@ backups; deleted decks and cards stay deleted and keep their review history); re
 
 ## Suggested order
 
-1. **Finish B11:** only T7 (the real-browser 2,200-card budget) remains; T0–T6, T8 and T10 are built, and full smoke stays local.
-2. **B12** slices S4–S6 (images, automatic triggers, restore assistant) and S7 (CLI check), **before you rely on your real Gizmo bundle**. S1 (verified
+1. **B12** slices S4–S6 (images, automatic triggers, restore assistant) and S7 (CLI check), **before you rely on your real Gizmo bundle**. S1 (verified
    backups), S2 (safety copies that undo a replace-restore or Delete all data) and S3 (a linked backup folder, Chrome and Edge) are done. The folder is
    the copy that survives "Clear site data", but until S5 it only fills when you click Back up now.
-3. **B3** print / PDF: small, and doubles as a human-readable copy.
-4. **B7** hide options and study scope: small study-quality wins that need no AI (hints are built in B24).
-5. **B18** offline awareness: popups for lost and restored connection with a continue-or-pause choice. Editing offline is safe (all data is local,
+2. **B3** print / PDF: small, and doubles as a human-readable copy.
+3. **B7** hide options and study scope: small study-quality wins that need no AI (hints are built in B24).
+4. **B18** offline awareness: popups for lost and restored connection with a continue-or-pause choice. Editing offline is safe (all data is local,
    nothing to sync), so it adds awareness, not a limited mode; it also gives B9 and B15 their shared online signal.
-6. **B13**, then **B2**, **B6**, **B8**, **B9** as the rescued data and your needs dictate. B4 and B14 are built: check an export in a real Anki and record the version
+5. **B13**, then **B2**, **B6**, **B8**, **B9** as the rescued data and your needs dictate. B4 and B14 are built: check an export in a real Anki and record the version
    in their files.
-7. **B25 Social** is parked at phase 0 for the authenticated service. Its local progress/deck sharing
+6. **B25 Social** is parked at phase 0 for the authenticated service. Its local progress/deck sharing
    slice is merged (PR #39). The self-contained planning folder is [B25 Social](social/).
 
 Re-rank after the rescue: once a real bundle exists, `typeHistogram()` in

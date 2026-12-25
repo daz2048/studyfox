@@ -1,6 +1,6 @@
 # B12 — Automatic backups and restore safety
 
-**Status:** Partially done (S1 in PR #32, S2 in PR #46, S3 in PR #47; S4–S8 open) · **Priority:** P1 · **Size:** L (eight slices, S1–S8) · **Depends on:** none to start; slices S3 onwards get their browser specs on the [B11](../partially-done/B11-test-tiers-and-full-smoke-gate.md) T5 harness, but can ship with unit tests first · **Related:** [B13](../to-do/B13-import-automation.md), [B4](../partially-done/B04-csv-tsv-import-and-export.md), [B3](../to-do/B03-print-pdf.md), [B14](../partially-done/B14-anki-package-apkg.md), [B5](../done/B05-data-integrity-gaps.md)
+**Status:** Partially done (S1 in PR #32, S2 in PR #46, S3 in PR #47; S4–S8 open) · **Priority:** P1 · **Size:** L (eight slices, S1–S8) · **Depends on:** none to start; slices S3 onwards get their browser specs on the [B11](../done/B11-test-tiers-and-full-smoke-gate.md) T5 harness, but can ship with unit tests first · **Related:** [B13](../to-do/B13-import-automation.md), [B4](../partially-done/B04-csv-tsv-import-and-export.md), [B3](../to-do/B03-print-pdf.md), [B14](../partially-done/B14-anki-package-apkg.md), [B5](../done/B05-data-integrity-gaps.md)
 
 **Pick-up contract.** Read this file, [AGENTS.md](../../AGENTS.md) and [03-data-model.md](../../docs/03-data-model.md). Check the branch and worktree and keep unrelated
 changes. Take the lowest open slice in the [progress log](#progress-log) whose dependencies are done; one slice per PR. Never commit or push without
@@ -453,7 +453,9 @@ Each slice is one PR. Sizes: S a few files, M a feature with UI and tests. Prior
 5. **Manifest as a sidecar or inside the bundle.** Recommended: sidecar (no version bump).
 6. **CLI home.** Recommended: `tools/gizmo-export` command group; alternative a new `tools/backup` workspace.
 7. **`sourceUrl`.** Recommended: drop the query string on write.
-8. **Retention numbers.** Recommended: 5 + 7 daily + 4 weekly + 12 monthly; adjust after measuring bundle size at 2,200 cards.
+8. **Retention numbers.** Recommended: 5 + 7 daily + 4 weekly + 12 monthly; adjust after measuring bundle size at 2,200 cards. Measured
+   2026-12-25 by B11 T7 (`scale.spec.ts`): 2,200 synthetic cards with 550 reviews make a 1.18 MB bundle without images, so the full 28 sets
+   are about 33 MB plus images (S4 shares those across sets). Real cards may be longer; recheck with the rescued bundle.
 9. **Automatic restore drill?** Recommended: manual with a reminder, not automatic (it is heavy and rewrites a scratch database).
 10. **Checksum inside the bundle (the Minecraft envelope) or only in the sidecar?** Recommended: sidecar now. A downloaded file then has no checksum, only
     the schema and integrity checks; revisit with the next planned `ExportBundle` bump rather than bumping for this alone.

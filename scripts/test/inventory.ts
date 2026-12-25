@@ -278,7 +278,7 @@ export const AREAS: Record<string, Area> = {
     source: ['apps/web/src/db'],
     unit: web('db', 'persist', 'scale', 'contracts/dexie-upgrade'),
     alsoRun: ['import-export', 'study', 'stats', 'search', 'mascots', 'history'],
-    e2e: ['deletion-safety', 'migration', 'persistence'],
+    e2e: ['deletion-safety', 'migration', 'persistence', 'scale'],
   },
   'import-export': {
     source: [
@@ -306,6 +306,7 @@ export const AREAS: Record<string, Area> = {
       'local-images',
       'public-catalog',
       'import-formats',
+      'scale',
     ],
   },
   study: {
@@ -343,7 +344,7 @@ export const AREAS: Record<string, Area> = {
   search: {
     source: ['apps/web/src/features/search'],
     unit: web('search', 'searchPage', 'quickSearch'),
-    e2e: ['search'],
+    e2e: ['search', 'scale'],
   },
   stats: {
     source: ['apps/web/src/features/stats', 'apps/web/src/features/profile'],
