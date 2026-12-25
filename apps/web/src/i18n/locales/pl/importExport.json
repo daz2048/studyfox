@@ -8,6 +8,10 @@
     "card_few": "{{count}} fiszki",
     "card_many": "{{count}} fiszek",
     "card_other": "{{count}} fiszki",
+    "image_one": "{{count}} obraz",
+    "image_few": "{{count}} obrazy",
+    "image_many": "{{count}} obrazów",
+    "image_other": "{{count}} obrazu",
     "warnings_one": "{{count}} ostrzeżenie",
     "warnings_few": "{{count}} ostrzeżenia",
     "warnings_many": "{{count}} ostrzeżeń",
@@ -32,6 +36,7 @@
     "doneFolder": "Kopia zapasowa gotowa ({{items}}), zapisana w „{{folder}}” jako {{fileName}}, zapisany plik sprawdzono",
     "failed": "Nie udało się utworzyć kopii zapasowej: {{message}}",
     "unchanged": "Od ostatniej kopii zapasowej nic się nie zmieniło, więc nie zapisano nowego pliku.",
+    "imagesMissing": "Niezapisane obrazy: {{count}}. Ta przeglądarka nie ma ich poprawnej kopii. Wczytaj je w Ustawieniach, w sekcji Import, a potem zrób kopię zapasową jeszcze raz.",
     "errors": {
       "size": "Ten plik jest większy niż {{limit}}, więc nie został otwarty.",
       "invalid": "Kopia zapasowa jest nieprawidłowa: {{detail}}",
@@ -43,7 +48,7 @@
     },
     "folder": {
       "title": "Folder kopii zapasowych",
-      "help": "Studyfox zapisuje każdą kopię w podfolderze backups wybranego folderu i odczytuje ją, aby ją sprawdzić, bez okna dialogowego za każdym razem. Dobrym wyborem jest folder data Twojego projektu. Gdy przeglądarka zapyta, wybierz „Zezwalaj przy każdej wizycie”, aby folder pozostał połączony.",
+      "help": "Studyfox zapisuje każdą kopię w podfolderze backups wybranego folderu i odczytuje ją, aby ją sprawdzić, bez okna dialogowego za każdym razem. Każdy obraz jest zapisywany tylko raz, w podfolderze media. Dobrym wyborem jest folder data Twojego projektu. Gdy przeglądarka zapyta, wybierz „Zezwalaj przy każdej wizycie”, aby folder pozostał połączony.",
       "none": "Nie wybrano folderu kopii zapasowych.",
       "ready": "Kopie zapasowe są zapisywane w „{{name}}”, w jego podfolderze backups.",
       "needsPermission": "„{{name}}” wymaga ponownie Twojej zgody, zanim Studyfox będzie mógł tam zapisywać kopie.",
@@ -60,6 +65,12 @@
       "linkFailed": "Nie można użyć tego folderu: {{message}}",
       "unsupported": "Zapisywanie kopii w folderze wymaga Chrome lub Edge. Tutaj „Eksportuj kopię zapasową” zapisuje plik, który przechowujesz samodzielnie."
     }
+  },
+  "images": {
+    "fromFolder": "Obrazy z „{{folder}}”: {{summary}}",
+    "loaded": "wczytano: {{count}}",
+    "notFound": "nie znaleziono: {{count}}",
+    "mismatched": "pominięto (zawartość pliku nie pasuje do jego nazwy): {{count}}"
   },
   "table": {
     "item": "Element",
@@ -83,6 +94,7 @@
     },
     "cancel": "Anuluj",
     "working": "Pracuję…",
+    "loadingImages": "Wczytywanie obrazów… {{done}}/{{total}}",
     "replaceAll": "Zastąp wszystkie dane",
     "import": "Importuj",
     "sourceFile": "Plik: <strong>{{name}}</strong>",

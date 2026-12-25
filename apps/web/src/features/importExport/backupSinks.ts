@@ -1,6 +1,22 @@
 import { saveTextFile, type SaveKind } from '../../lib/fileAccess.ts';
 
 /**
+ * The images of every set in a folder, named `<sha256>.<ext>`. An image is stored once and shared by all
+ * sets that show it, so a backup writes only the files that are not there yet.
+ */
+export interface MediaStore {
+  /** The names of the entries in the folder; one that does not exist yet has none. */
+  names(): Promise<string[]>;
+  /** The file's size in bytes, or `null` when it is not there. */
+  size(name: string): Promise<number | null>;
+  write(name: string, data: Blob): Promise<void>;
+  /** The stored file, or `null` when it is not there. */
+  read(name: string): Promise<File | null>;
+  /** Deletes a file that turned out to be wrong; nothing happens when it is not there. */
+  remove(name: string): Promise<void>;
+}
+
+/**
  * Where backup files go. `write` reports how the file reached the user (`cancelled` when they
  * backed out); `read` returns what is really stored, so a backup can be checked after writing, or
  * `null` when this sink cannot read back (a download).
@@ -11,6 +27,8 @@ export interface BackupSink {
    * pruned there. A save dialog or a download hands over one file and keeps nothing.
    */
   readonly keepsSets: boolean;
+  /** Where a set's images go as files, for a sink that has such a place (the linked folder). Others embed or skip them. */
+  readonly media?: MediaStore;
   write(name: string, text: string): Promise<SaveKind>;
   read(name: string): Promise<string | null>;
   list(): Promise<string[]>;

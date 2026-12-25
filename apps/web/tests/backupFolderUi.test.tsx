@@ -107,8 +107,7 @@ describe('<BackupBanner> with a linked folder', () => {
 
 describe('<BackupFolderCard>', () => {
   const run = vi.fn(async () => {});
-  const renderCard = (busy = false) =>
-    renderWithApp(<BackupFolderCard includeMedia={true} run={run} busy={busy} />);
+  const renderCard = (busy = false) => renderWithApp(<BackupFolderCard run={run} busy={busy} />);
 
   beforeEach(() => run.mockClear());
 
@@ -132,13 +131,14 @@ describe('<BackupFolderCard>', () => {
     expect(screen.queryByRole('button', { name: 'Back up now' })).toBeNull();
   });
 
-  it('backs up to the linked folder with the images choice, and unlinks on request', async () => {
+  it('backs up to the linked folder without embedding images, and unlinks on request', async () => {
     setState({ status: 'ready', name: 'data', handle });
     renderCard();
     expect(screen.getByTestId('backup-folder-status').textContent).toContain('“data”');
 
+    // Images go into the folder's media subfolder, so the "include images" choice does not apply here.
     fireEvent.click(screen.getByRole('button', { name: 'Back up now' }));
-    expect(run).toHaveBeenCalledWith(true);
+    expect(run).toHaveBeenCalledWith();
 
     fireEvent.click(screen.getByRole('button', { name: 'Unlink' }));
     await waitFor(() => expect(folder.store.clear).toHaveBeenCalledTimes(1));

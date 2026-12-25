@@ -4,6 +4,8 @@
     "deck_other": "{{count}} decks",
     "card_one": "{{count}} card",
     "card_other": "{{count}} cards",
+    "image_one": "{{count}} image",
+    "image_other": "{{count}} images",
     "warnings_one": "{{count}} warning",
     "warnings_other": "{{count}} warnings"
   },
@@ -26,6 +28,7 @@
     "doneFolder": "Backed up {{items}} to “{{folder}}” as {{fileName}} and checked the saved file",
     "failed": "Backup failed: {{message}}",
     "unchanged": "Nothing has changed since your last backup, so no new file was written.",
+    "imagesMissing": "Images not saved: {{count}}. This browser has no good copy of them. Load them under Import in Settings, then back up again.",
     "errors": {
       "size": "This file is larger than {{limit}}, so it was not opened.",
       "invalid": "The backup is not valid: {{detail}}",
@@ -37,7 +40,7 @@
     },
     "folder": {
       "title": "Backup folder",
-      "help": "Studyfox writes each backup into the folder’s backups subfolder and reads it back to check it, with no dialog each time. Your project’s data folder is a good choice. When the browser asks, choose “Allow on every visit” so the folder stays connected.",
+      "help": "Studyfox writes each backup into the folder’s backups subfolder and reads it back to check it, with no dialog each time. Each image is saved once, in its media subfolder. Your project’s data folder is a good choice. When the browser asks, choose “Allow on every visit” so the folder stays connected.",
       "none": "No backup folder chosen.",
       "ready": "Saving backups to “{{name}}”, in its backups folder.",
       "needsPermission": "“{{name}}” needs your permission again before Studyfox can save backups there.",
@@ -54,6 +57,12 @@
       "linkFailed": "Could not use that folder: {{message}}",
       "unsupported": "Saving backups to a folder needs Chrome or Edge. Here, Export backup saves a file you keep yourself."
     }
+  },
+  "images": {
+    "fromFolder": "Images from “{{folder}}”: {{summary}}",
+    "loaded": "{{count}} loaded",
+    "notFound": "{{count}} not found there",
+    "mismatched": "{{count}} skipped (the file does not match its name)"
   },
   "table": {
     "item": "Item",
@@ -79,6 +88,7 @@
     "close": "Close",
     "cancel": "Cancel",
     "working": "Working…",
+    "loadingImages": "Loading images… {{done}}/{{total}}",
     "replaceAll": "Replace all data",
     "import": "Import",
     "sourceFile": "File: <strong>{{name}}</strong>",

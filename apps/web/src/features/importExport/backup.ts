@@ -27,6 +27,7 @@ import { buildInfo } from '../releases/buildInfo.ts';
 import { cappedMs } from '../history/sessions.ts';
 import { loadSavedStudySettings } from '../settings/studySettings.ts';
 import { BackupFolderError } from './backupFolder.ts';
+import { imagesBlock, sameImages, storeImages } from './backupImages.ts';
 import { manualBackupSink, type BackupSink } from './backupSinks.ts';
 
 export interface BackupOptions {
@@ -401,6 +402,8 @@ export interface BackupResult {
   /** True once the written file was read back and matched its checksum. */
   verified: boolean;
   counts: Record<'folders' | 'decks' | 'cards' | 'schedule' | 'reviewLogs' | 'media', number>;
+  /** Only for a sink that keeps images as files (the linked folder): how many are there, how many this backup wrote, how many could not be saved. */
+  images?: { referenced: number; inFolder: number; written: number; missing: number };
 }
 
 async function writeBackup(
@@ -411,18 +414,27 @@ async function writeBackup(
 ): Promise<BackupResult> {
   const installId = await backupInstallId(db);
   const reason = opts.reason ?? 'manual';
-  let set = await buildBackupSet(await buildBackupBundle(db, { ...opts, now }), {
-    now,
-    reason,
-    installId,
-    appVersion: buildInfo.version,
-  });
+  const bundle = await buildBackupBundle(db, { ...opts, now });
+  let set = await buildBackupSet(bundle, { now, reason, installId, appVersion: buildInfo.version });
   const { deletions: _deletions, ...counts } = set.manifest.counts;
+
+  // Images go first, then the bundle, then the manifest: a set never points at an image that is not in the folder.
+  const outcome =
+    sink.keepsSets && sink.media ? await storeImages(db, sink.media, bundle.media) : undefined;
+  const block = outcome && imagesBlock(outcome);
+  if (block) set = { ...set, manifest: { ...set.manifest, media: block } };
+  const images = outcome && {
+    referenced: outcome.referenced,
+    inFolder: outcome.inFolder,
+    written: outcome.written,
+    missing: outcome.missing.length,
+  };
 
   if (sink.keepsSets) {
     const newest = (await listBackupSets(sink))[0];
     if (
       newest?.manifest.contentHash === set.contentHash &&
+      sameImages(newest.manifest.media, set.manifest.media) &&
       (await storedBundleIsSound(sink, newest.manifest))
     ) {
       if (tracksHealth(reason)) {
@@ -433,7 +445,13 @@ async function writeBackup(
           await setSetting(db, SETTING_KEYS.lastBackupAt, newest.manifest.verified.at);
         });
       }
-      return { status: 'unchanged', fileName: newest.manifest.bundle.file, verified: true, counts };
+      return {
+        status: 'unchanged',
+        fileName: newest.manifest.bundle.file,
+        verified: true,
+        counts,
+        ...(images ? { images } : {}),
+      };
     }
     set = withFileName(set, await freeFileName(sink, set.fileName));
   }
@@ -474,15 +492,16 @@ async function writeBackup(
     });
   }
   if (sink.keepsSets) await prune(sink, installId, now);
-  return { status, fileName: set.fileName, verified, counts };
+  return { status, fileName: set.fileName, verified, counts, ...(images ? { images } : {}) };
 }
 
 /**
- * Builds, self-validates, writes and, where the sink can read it back, verifies a backup.
+ * Builds, self-validates, writes and, where the sink can read it back, verifies a backup. A sink with an
+ * image folder (the linked folder) first gets the image files that are not there yet.
  * `lastBackupAt` is recorded once the file was written (and passed verification when it could be
  * read back); `backupLastVerifiedAt` only after a read-back matched. An existing set with the same content
  * counts as this backup (restoring its verified evidence from the manifest) only while its bundle still
- * verifies; otherwise a fresh set is written beside it. Any failure is recorded in
+ * verifies and lists the same images; otherwise a fresh set is written beside it. Any failure is recorded in
  * `backupLastError` and leaves earlier sets untouched.
  */
 export async function createBackup(db: AppDb, opts: BackupOptions = {}): Promise<BackupResult> {

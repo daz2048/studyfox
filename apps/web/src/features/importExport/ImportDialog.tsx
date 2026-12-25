@@ -7,7 +7,14 @@ import { CheckboxField } from '../../components/Field.tsx';
 import { useToast } from '../../components/Toast.tsx';
 import type { ImportCounts } from '../../db/types.ts';
 import { i18n } from '../../i18n/index.ts';
+import { backupErrorMessage } from './backup.ts';
 import { describeCounts } from './describeCounts.ts';
+import {
+  describeImageLoad,
+  imageLoadFellShort,
+  loadImagesFromLinkedFolder,
+  type LinkedImages,
+} from './restoreImages.ts';
 import { SafetyCopyError, safetyErrorMessage, takeSafetyCopy } from './safetyCopies.ts';
 import {
   hasStudySettings,
@@ -96,6 +103,8 @@ export function ImportDialog({
   // What the file holds that was deleted here, as counted while those items are being left out.
   const [deletedInFile, setDeletedInFile] = useState<NotRestored>({ decks: 0, cards: 0 });
   const [busy, setBusy] = useState(false);
+  // Counts up while images are read back from the linked backup folder after a replace.
+  const [imageProgress, setImageProgress] = useState<{ done: number; total: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   // Set when the safety copy before a replace could not be made; the next click goes on without one.
   const [safetyProblem, setSafetyProblem] = useState<string | null>(null);
@@ -157,6 +166,19 @@ export function ImportDialog({
         bundleHash: prepared.bundleHash,
         ...(runSource ? { runSource } : {}),
       });
+      // A replace leaves the images the file lists without bytes unless they are still stored here; the
+      // linked folder holds them. The restore itself has worked, so a problem here is reported, not thrown.
+      let images: LinkedImages | null = null;
+      let imagesProblem: string | null = null;
+      if (mode === 'replace') {
+        try {
+          images = await loadImagesFromLinkedFolder(db, {
+            onProgress: (done, total) => setImageProgress({ done, total }),
+          });
+        } catch (e) {
+          imagesProblem = backupErrorMessage(e);
+        }
+      }
       const c = result.counts;
       const leftOut = result.notRestored.cards + result.notRestored.decks;
       const message =
@@ -179,11 +201,16 @@ export function ImportDialog({
               });
       const warnings = result.warnings.length;
       toast(warnings ? t('toast.withWarnings', { message, count: warnings }) : message, 'success');
+      if (images)
+        toast(describeImageLoad(images), imageLoadFellShort(images) ? 'error' : 'success');
+      if (imagesProblem)
+        toast(i18n.t('settings:import.loadFailed', { error: imagesProblem }), 'error');
       onClose();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
       setBusy(false);
+      setImageProgress(null);
     }
   };
 
@@ -213,7 +240,9 @@ export function ImportDialog({
             onClick={() => void run(mode === 'replace' && safetyProblem !== null)}
           >
             {busy
-              ? t('dialog.working')
+              ? imageProgress
+                ? t('dialog.loadingImages', imageProgress)
+                : t('dialog.working')
               : mode === 'replace'
                 ? t(
                     safetyProblem === null

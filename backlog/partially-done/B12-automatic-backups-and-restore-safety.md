@@ -1,6 +1,6 @@
 # B12 — Automatic backups and restore safety
 
-**Status:** Partially done (S1 in PR #32, S2 in PR #46, S3 in PR #47; S4–S8 open) · **Priority:** P1 · **Size:** L (eight slices, S1–S8) · **Depends on:** none to start; slices S3 onwards get their browser specs on the [B11](../done/B11-test-tiers-and-full-smoke-gate.md) T5 harness, but can ship with unit tests first · **Related:** [B13](../to-do/B13-import-automation.md), [B4](../partially-done/B04-csv-tsv-import-and-export.md), [B3](../to-do/B03-print-pdf.md), [B14](../partially-done/B14-anki-package-apkg.md), [B5](../done/B05-data-integrity-gaps.md)
+**Status:** Partially done (S1 in PR #32, S2 in PR #46, S3 in PR #47, S4 in PR #49; S5–S8 open) · **Priority:** P1 · **Size:** L (eight slices, S1–S8) · **Depends on:** none to start; slices S3 onwards get their browser specs on the [B11](../done/B11-test-tiers-and-full-smoke-gate.md) T5 harness, but can ship with unit tests first · **Related:** [B13](../to-do/B13-import-automation.md), [B4](../partially-done/B04-csv-tsv-import-and-export.md), [B3](../to-do/B03-print-pdf.md), [B14](../partially-done/B14-anki-package-apkg.md), [B5](../done/B05-data-integrity-gaps.md)
 
 **Pick-up contract.** Read this file, [AGENTS.md](../../AGENTS.md) and [03-data-model.md](../../docs/03-data-model.md). Check the branch and worktree and keep unrelated
 changes. Take the lowest open slice in the [progress log](#progress-log) whose dependencies are done; one slice per PR. Never commit or push without
@@ -30,7 +30,7 @@ Also answers: _"do we only use the Anki format, or others too?"_ See [Decision: 
 - **Images are not in the default backup.** They are IndexedDB Blobs; `includeMedia` embeds base64 (off by default). A restore therefore brings
   back cards with image placeholders unless `data/media/` is loaded separately through
   [mediaFolder.ts](../../apps/web/src/features/importExport/mediaFolder.ts) (hash-checked, but a manual pick: a folder in Chromium, a multi-file
-  selection elsewhere). No backup path writes image files.
+  selection elsewhere). No backup path wrote image files until S4, which saves them to the linked folder's `media/` subfolder.
 - **Destructive paths had no safety copy (fixed by S2).** Restore → Replace wipes first; Settings → Delete all data (`deleteAllData` in
   [counts.ts](../../apps/web/src/db/repositories/counts.ts)) clears every table including settings. The dialogs say "make sure you have a backup".
 - **No retention, no change detection, no tab coordination.** Every backup is a new timestamped file you manage; two identical backups are
@@ -406,6 +406,23 @@ Each slice is one PR. Sizes: S a few files, M a feature with UI and tests. Prior
   file is refused by hash; missing images are listed, not silent.
 - **Tests:** sink call counts for the incremental case; hash-mismatch and missing-file cases.
 
+- **As built:** a sink that keeps sets can have a `media` store (`MediaStore` in `backupSinks.ts`: `names`, `size`, `write`, `read`, `remove`); only the linked
+  folder has one (`folderMedia`, over the `media/` subfolder beside `backups/`; `directoryMedia` is the directory-handle implementation). Before the bundle,
+  `createBackup` runs `storeImages` (`backupImages.ts`): it lists the folder once, treats a file named `<sha256>.<ext>` as already there when it has the
+  expected size (16 checks at a time), and writes the rest (4 at a time) from the library, so a second backup writes none and a deleted file is put back.
+  Each written file is read back and hashed against its name; a mismatch removes the file and fails the backup as a `checksum` error. Bytes the library does
+  not hold, or holds damaged (they no longer hash to their id), cannot be saved: those ids come back as `missing`, the backup still succeeds, and a toast says
+  "Images not saved: N". The manifest's `media` block (`referenced`, `inFolder`, `missing`; omitted for a library with no images) records it, and "unchanged"
+  now needs the same block too, so a first backup after S3, or image bytes loaded later, writes a new set although the text did not change. The file names come
+  from `mediaFileName` in core (the exporter's names, `.bin` for an unknown type), so a linked `data/` holds one copy of each image. The folder card always backs up
+  without embedding (the "Include images" choice now says it is for Export backup); safety copies still embed images in OPFS. Loading is one loop for both sources:
+  `importMediaFiles` (picked files) and `importMissingMedia` (only the ids the library lists without bytes, read from a `MediaStore`; 4 at a time, each hash-checked,
+  with `notFound` and `mismatched` reported). A **replace** restore loads from the linked folder at once when permission is already granted
+  (`loadImagesFromLinkedFolder`, shown as a progress count in the dialog and a toast with the counts); Settings → Import has **Load images from backup folder**
+  (it may ask for permission again) and lists every id still without bytes. No `ExportBundle` or Dexie change.
+- **Not in S4:** verifying every existing image file (size only; `backup:check` in S7 hashes them all), pruning image files nothing refers to (S7), restoring from
+  the folder's list of sets (S6), and `buildBackupBundle` still reads every image row into memory (as before; worth reading metadata only before S5 runs it unattended).
+
 ### S5 — Automatic triggers (M, P1)
 
 - **Depends on:** S3 (and S4 so an automatic set is complete).
@@ -480,7 +497,7 @@ to `done/` with the last).
 | S1    | built  | 2026-12-01 | PR #32. Manifest sidecar, `sourceUrl` query dropped, ADR 0011; no `ExportBundle` or Dexie change                                                                                                                                                       |
 | S2    | built  | 2026-12-24 | PR #46. OPFS sink, safety copies before replace-restore and Delete all data, undo list in Settings; no `ExportBundle` or Dexie change                                                                                                                  |
 | S3    | built  | 2026-12-24 | PR #47. Linked folder (Chromium), folder sink, Backup folder card, Reconnect banner, link kept on Delete all data; manifests in `data/backups/` handled by the dev service, `guard.data-valid` and `start-gizmo.sh`; no `ExportBundle` or Dexie change |     |
-| S4    | open   |            |                                                                                                                                                                                                                                                        |
+| S4    | built  | 2026-12-25 | PR #49. `media/<sha256>.<ext>` beside `backups/` in the linked folder, written before the bundle, incremental and read back; manifest `media` block; restore loads images from the folder; missing ones are listed; no `ExportBundle` or Dexie change  |
 | S5    | open   |            |                                                                                                                                                                                                                                                        |
 | S6    | open   |            |                                                                                                                                                                                                                                                        |
 | S7    | open   |            |                                                                                                                                                                                                                                                        |

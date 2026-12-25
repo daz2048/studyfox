@@ -152,6 +152,40 @@ sequenceDiagram
   end
 ```
 
+With a linked folder (Chrome and Edge) the set is a bundle, its manifest and the images, written in that order so a set never points at an image that is
+not there. Restoring brings the images back from the same folder:
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor U as You
+  participant Bk as createBackup
+  participant Im as storeImages
+  participant Db as Dexie (IndexedDB)
+  participant Fo as Linked folder (backups/ and media/)
+
+  U->>Bk: Back up now
+  Bk->>Db: read tables, build and self-validate the bundle
+  Bk->>Im: images the bundle lists
+  Im->>Fo: list media/, check size of each expected file
+  loop each image not there yet
+    Im->>Db: read the stored bytes (hash must equal the id)
+    Im->>Fo: write media/sha256.ext, read it back, hash it
+  end
+  Im-->>Bk: referenced, inFolder, missing (no good bytes here)
+  alt same text and same image block as the newest set
+    Bk-->>U: unchanged, no new set
+  else
+    Bk->>Fo: write the bundle, read it back, then write the manifest (with media block)
+    Bk-->>U: done; images not saved are named
+  end
+
+  Note over U,Fo: Later: Delete all data, then Restore with Replace
+  U->>Db: replace the library (images listed, bytes not stored)
+  Db->>Fo: read only the missing ids from media/ (4 at a time)
+  Fo-->>Db: files whose hash equals their name are stored; the rest are listed
+```
+
 The banner is driven by `backupStatus()` and appears whenever there is data and the status is not `fresh`:
 
 ```mermaid

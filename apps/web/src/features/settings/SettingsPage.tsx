@@ -16,7 +16,7 @@ import {
 } from '../../db/persist.ts';
 import { canPickDirectory, pickDirectoryFiles } from '../../lib/fileAccess.ts';
 import { formatBytes, formatDateTime } from '../../lib/format.ts';
-import { currentLocale } from '../../i18n/index.ts';
+import { currentLocale, i18n } from '../../i18n/index.ts';
 import {
   useBackupAction,
   useLastBackup,
@@ -45,7 +45,15 @@ import {
 } from '../appearance/AppearancePickers.tsx';
 import { WeatherSettings } from '../weather/WeatherSettings.tsx';
 import { ThemePicker } from '../theme/ThemePicker.tsx';
+import { backupErrorMessage } from '../importExport/backup.ts';
+import { notifyFolderChanged } from '../importExport/backupFolder.ts';
 import { importMediaFiles } from '../importExport/mediaFolder.ts';
+import {
+  describeImageLoad,
+  imageLoadFellShort,
+  loadImagesFromLinkedFolder,
+} from '../importExport/restoreImages.ts';
+import { useBackupFolder } from '../importExport/useBackupFolder.ts';
 import {
   loadStudySettings,
   normaliseStudySettings,
@@ -111,6 +119,9 @@ function AppearanceSection() {
     </Section>
   );
 }
+
+/** How many missing images the list names; the rest are counted. */
+const MISSING_LISTED = 50;
 
 const PERSIST_KEY = {
   granted: 'storage.persistent',
@@ -229,7 +240,7 @@ function BackupSection() {
         checked={includeMedia}
         onChange={(e) => setIncludeMedia(e.target.checked)}
       />
-      <BackupFolderCard includeMedia={includeMedia} run={run} busy={busy} />
+      <BackupFolderCard run={run} busy={busy} />
       <div className="flex flex-wrap gap-2">
         <Button variant="primary" disabled={busy} onClick={() => void run(includeMedia, 'manual')}>
           {busy ? t('backup.backingUp') : t('backup.export')}
@@ -256,7 +267,9 @@ function ImportSection() {
   const toast = useToast();
   const [file, setFile] = useState<File | null>(null);
   const [progress, setProgress] = useState<string | null>(null);
-  const missing = useLiveQuery(() => db.media.filter((m) => !m.blob).count(), [db]);
+  const missingIds = useLiveQuery(() => db.media.filter((m) => !m.blob).primaryKeys(), [db]);
+  const { state: folder } = useBackupFolder();
+  const folderLinked = folder?.status === 'ready' || folder?.status === 'needs-permission';
 
   const loadMedia = async (files: File[]) => {
     try {
@@ -278,6 +291,23 @@ function ImportSection() {
       toast(t('import.loadFailed', { error: e instanceof Error ? e.message : String(e) }), 'error');
     } finally {
       setProgress(null);
+    }
+  };
+
+  // From the click, so the browser can ask again for a folder permission that lapsed.
+  const loadFromBackupFolder = async () => {
+    try {
+      const images = await loadImagesFromLinkedFolder(db, {
+        ask: true,
+        onProgress: (done, total) => setProgress(t('import.checking', { done, total })),
+      });
+      if (images)
+        toast(describeImageLoad(images), imageLoadFellShort(images) ? 'error' : 'success');
+    } catch (e) {
+      toast(t('import.loadFailed', { error: backupErrorMessage(e) }), 'error');
+    } finally {
+      setProgress(null);
+      notifyFolderChanged();
     }
   };
 
@@ -331,10 +361,31 @@ function ImportSection() {
           {progress}
         </p>
       )}
-      {missing !== undefined && missing > 0 && (
-        <p className="text-sm text-amber-700 dark:text-amber-300" data-testid="media-missing">
-          {t('import.missing', { count: missing })}
-        </p>
+      {missingIds !== undefined && missingIds.length > 0 && (
+        <div className="space-y-2 text-sm text-amber-700 dark:text-amber-300">
+          <details data-testid="media-missing">
+            <summary className="cursor-pointer pointer-coarse:py-3">
+              {t('import.missing', { count: missingIds.length })}
+            </summary>
+            <ul className="mt-1 max-h-32 list-disc overflow-y-auto pl-5 font-mono text-xs">
+              {missingIds.slice(0, MISSING_LISTED).map((id) => (
+                <li key={id}>{id}</li>
+              ))}
+            </ul>
+            {missingIds.length > MISSING_LISTED && (
+              <p className="mt-1">
+                {i18n.t('importExport:dialog.moreErrors', {
+                  count: missingIds.length - MISSING_LISTED,
+                })}
+              </p>
+            )}
+          </details>
+          {folderLinked && (
+            <Button onClick={() => void loadFromBackupFolder()}>
+              {t('import.loadFromBackup')}
+            </Button>
+          )}
+        </div>
       )}
       {file && <ImportFlow file={file} onClose={() => setFile(null)} />}
     </Section>
