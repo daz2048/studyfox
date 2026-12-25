@@ -1,6 +1,6 @@
 # B15 — Themes: weather scenery, forced scene, animation control and automatic light/dark
 
-**Status:** Partially done (T1 with the Studyfox look; T2, T3 and the chip built with palettes; T4 and T5 open) · **Priority:** P3 · **Size:** L (five slices, T1–T5) · **Depends on:** none to start; T3 needs a small ADR (the first network calls the app ever makes) · **Related:** [B9](../to-do/B09-optional-ai-byok.md) (also needs `connect-src`), [B11](../partially-done/B11-test-tiers-and-full-smoke-gate.md) (browser specs)
+**Status:** Partially done (T1 with the Studyfox look; T2, T3 and the chip built with palettes; T4 and T5 open) · **Priority:** P3 · **Size:** L (five slices, T1–T5) · **Depends on:** none to start; T3 needs a small ADR (the first network calls the app ever makes) · **Related:** [B9](../to-do/B09-optional-ai-byok.md) (also needs `connect-src`), [B11](../done/B11-test-tiers-and-full-smoke-gate.md) (browser specs)
 
 **Pick-up contract.** Read this file, [AGENTS.md](../../AGENTS.md) and [02-architecture.md](../../docs/02-architecture.md) (Security). Check the branch and worktree and keep
 unrelated changes. Take the lowest open slice in the [progress log](#progress-log) whose dependencies are done; one slice per PR. Never commit or push without

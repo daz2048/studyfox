@@ -167,6 +167,7 @@ describe('area profile', () => {
       'e2e/local-images.spec.ts',
       'e2e/public-catalog.spec.ts',
       'e2e/import-formats.spec.ts',
+      'e2e/scale.spec.ts',
     ]);
   });
 

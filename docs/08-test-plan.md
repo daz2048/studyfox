@@ -1,9 +1,9 @@
 # 08 — Test strategy, quick loops, full smoke and CI plan
 
-Status: **T0–T6, T8 and T10 are implemented** (runner, quick loops, contracts, guards, browser scenarios, smoke evidence and coverage floors;
-see the [progress log](#progress-log)). T7's Firefox/WebKit compatibility work is green; its dedicated browser-scale budget remains. B17 owns T1 and
+Status: **T0–T8 and T10 are implemented** (runner, quick loops, contracts, guards, browser scenarios, the 2,200-card browser-scale budget,
+smoke evidence and coverage floors; see the [progress log](#progress-log)). B17 owns T1 and
 PR CI is done; scheduled smoke is deliberately not planned.
-Backlog items: [B11](../backlog/partially-done/B11-test-tiers-and-full-smoke-gate.md) (runner, profiles and smoke evidence) and
+Backlog items: [B11](../backlog/done/B11-test-tiers-and-full-smoke-gate.md) (runner, profiles and smoke evidence) and
 [B17](../backlog/done/B17-github-actions-ci.md) (GitHub Actions). The full smoke gate is local-only to preserve free Actions
 minutes; PR CI remains the inexpensive verify plus Chromium/mobile path.
 
@@ -185,7 +185,7 @@ request, and helpers for UI import and reading the Settings counts. Each test ge
 | `mobile.spec.ts` (done)         | `@mobile`, runs in the `mobile` Playwright project (Pixel 7, touch): no sideways scroll and 44 px controls on every page, 16 px fields, full-screen card dialog, a study session answered by taps with no banners and the action bar on screen, manifest and icons                        |
 | `rescue-to-app.spec.ts`         | The exporter CLI normalises and verifies `tools/gizmo-export/fixtures/raw-run` into a temp directory (never `data/`), the app imports that bundle, counts match                                                                                                                           |
 | `a11y.spec.ts`                  | axe-core finds no serious or critical issue on every route in empty and populated states; dialogs trap focus and close on Escape                                                                                                                                                          |
-| `scale.spec.ts` (Chromium only) | 2,200 synthetic cards import, list, search, back up and restore within budgets set at about 3× the measured baseline so they catch regressions without flaking                                                                                                                            |
+| `scale.spec.ts` (done)          | Chromium only: 2,200 synthetic cards import, list, search, back up and restore, each step within 1.5 s (about 3× the measured baseline, with headroom for CI runners); timings and bundle size are attached as `scale-timings.json`                                                       |
 
 Remote `https` images are blocked ([B5d](../backlog/done/B05-data-integrity-gaps.md), done): only `media:` images render and the page policy
 (`img-src 'self' blob:`) backs it up. [local-images.spec.ts](../apps/web/e2e/local-images.spec.ts) already asserts that a remote image is
@@ -338,7 +338,7 @@ delivers the full smoke. B11 T6 specs can interleave with feature work, since ea
 - [x] The network and console guards fail a test when deliberately broken (T5; shown red once by hand and kept as `harness.spec.ts`)
 - [x] The sanitiser check fails when deliberately broken (T6 `security.spec.ts`)
 - [x] Round trip, keyboard study, search, import edge cases, XSS, persistence, migration, rescue→app and a11y run in a real browser (T6)
-- [ ] 2,200-card browser-scale budget is covered (Firefox/WebKit fallback and cross-browser data flows are already covered in `browser.e2e`)
+- [x] 2,200-card browser-scale budget is covered (T7 `scale.spec.ts`; Firefox/WebKit fallback and cross-browser data flows are covered in `browser.e2e`)
 - [x] `npm run smoke` passes and `smoke:check` ties the result to that exact tree (T8)
 - [x] Full smoke remains local-only; no weekly CI is configured (B17 A2 / T9 is not planned)
 - [x] Docs, README and AGENTS.md describe the implemented profiles
@@ -394,8 +394,8 @@ Branch `feat/browser-harness-b11-t5` (from `origin/main` after PR #6 merged). Ne
   [harness.spec.ts](../apps/web/e2e/harness.spec.ts) proves each guard fails a test (`test.fail`) and stays quiet otherwise. Shown red once by hand:
   with `test.fail()` removed, all four guard cases failed with the intended message. Evidence: 12 passed on the dev server (20 s) and 12 passed on
   `E2E_TARGET=preview` (13 s). The first installed cross-browser run passed Chromium and Firefox's `@core` round trip; WebKit exposed an existing
-  IndexedDB `Blob` write failure (`UnknownError: Error preparing Blob/File data to be stored in object store`), which remains a T7 acceptance
-  item rather than being masked as a bootstrap failure.
+  IndexedDB `Blob` write failure (`UnknownError: Error preparing Blob/File data to be stored in object store`), which remained a T7 acceptance
+  item rather than being masked as a bootstrap failure. Fixed in PR #42: image bytes are now stored as `ArrayBuffer`.
 - **Also:** the stale "remote images still load" paragraph in this plan is fixed (B5d is done; `local-images.spec.ts` covers it), and the B12
   backup plan now records what the Minecraft game (`gry-darka`, `tools-daz`) does for backup and restore.
 
@@ -530,3 +530,21 @@ production build), on PRs only and never on drafts; superseded runs are cancelle
 has shorter timeouts. `npm run actions:usage` totals the month's runner minutes per workflow (unit test: `actionsUsage.test.ts` in
 `unit.scripts`). Budget and reasoning: [GitHub Actions minutes](09-github-pages.md#github-actions-minutes). Full smoke was later implemented
 locally; scheduled smoke (A2) is not planned because it would consume unnecessary hosted minutes.
+
+### 2026-12-25: T7 browser-scale budget (B11 done)
+
+Branch `test/b11-t7-scale`, PR #48. [scale.spec.ts](../apps/web/e2e/scale.spec.ts) builds a 2,200-card synthetic bundle in Node (3 folders of
+10 decks plus 10 loose decks, 55 cards each, 1 in 5 fill-the-blanks, a schedule and a review on every fourth card) and drives the real UI in
+desktop Chromium: import preview and write, My decks, a deck's first page of 50 and Show more, a first search that builds the index and a
+second that reuses it, Export backup, then a wipe and a replace-restore whose counts must equal the backup's. It joins the `db`,
+`import-export` and `search` areas; like every desktop spec, CI's Chromium e2e and the smoke `browser.e2e` stage run it.
+
+- **Baseline** (Apple M5 Pro, production preview, slowest of seven runs, ms): import preview 202, import write 319, My decks 208, open deck 145,
+  first search 339, next search 300, backup 158, restore preview 47, restore write 236. With Chromium's CPU throttled 4× as a stand-in for a
+  hosted runner, the slowest step was 611 ms.
+- **Budget:** every step under 1.5 s: about 3× the slowest local step, with headroom for CI; a quadratic slip at this size costs seconds. One
+  budget keeps it simple, because Playwright's polling (100/250/500 ms) already blurs differences between steps this short.
+- **Size:** the bundle is 1.18 MB and the backup 1.18 MB without images; B12's retention decision records it.
+- **Evidence:** three consecutive green runs, then one deliberately red run with the budget cut to 100 ms, which failed and named each slow step.
+  WebKit's `Blob` failure was already fixed in PR #42. Parallel Playwright workers stay at one: the suite is short enough that isolation work
+  would not pay yet.

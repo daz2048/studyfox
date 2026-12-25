@@ -3,6 +3,13 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
+## 0.47.0 — Checked at full size
+
+_2026-12-25 · PR #48_
+
+- A new browser test runs Studyfox with 2,200 cards, the planned size of the Gizmo rescue: importing, listing decks, searching, backing up and restoring must each finish within 1.5 seconds, so a slowdown is caught before it reaches you.
+- Measured along the way: a backup of 2,200 cards with study history is about 1.2 MB before images.
+
 ## 0.46.0 — A backup folder that stays linked
 
 _2026-12-24 · PR #47_

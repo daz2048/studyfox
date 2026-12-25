@@ -1,6 +1,6 @@
 # B16 — Always-on start service: survives the terminal, watches files, restarts with a notice
 
-**Status:** To do · V1–V7 built; V8–V10 open · **Priority:** P2 · **Size:** M · **Depends on:** none · **Related:** [B13](B13-import-automation.md) (reads the same `data/` files from inside the app), [B12](../partially-done/B12-automatic-backups-and-restore-safety.md), [B10](B10-native-windows-support.md) (the service is Bash-launched, Node-run), [B11](../partially-done/B11-test-tiers-and-full-smoke-gate.md) (`script.start` stage)
+**Status:** To do · V1–V7 built; V8–V10 open · **Priority:** P2 · **Size:** M · **Depends on:** none · **Related:** [B13](B13-import-automation.md) (reads the same `data/` files from inside the app), [B12](../partially-done/B12-automatic-backups-and-restore-safety.md), [B10](B10-native-windows-support.md) (the service is Bash-launched, Node-run), [B11](../done/B11-test-tiers-and-full-smoke-gate.md) (`script.start` stage)
 
 **Pick-up contract.** Read [AGENTS.md](../../AGENTS.md). No `ExportBundle` or Dexie change. `npm run verify` stays green. Never commit or push without
 explicit approval. The service is a **local developer convenience**: nothing in it ships in the production build.
