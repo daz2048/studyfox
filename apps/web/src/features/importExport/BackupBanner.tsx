@@ -61,12 +61,15 @@ export function useBackupAction() {
         ...(folder ? { sink: folder.sink } : {}),
       });
       if (result.status === 'cancelled') return;
+      // Images that could not be saved leave the set incomplete: an error toast, which stays longer than the result.
+      const unsaved = result.images?.missing ?? 0;
+      if (unsaved > 0) toast(t('backup.imagesMissing', { count: unsaved }), 'error');
       if (result.status === 'unchanged') {
         toast(t('backup.unchanged'), 'info');
         return;
       }
       const { decks, cards } = result.counts;
-      const items = describeCounts({ decks, cards });
+      const items = describeCounts({ decks, cards, images: result.images?.inFolder ?? 0 });
       const { fileName } = result;
       toast(
         folder

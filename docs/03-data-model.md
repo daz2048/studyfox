@@ -157,6 +157,18 @@ matches [data/README.md](../data/README.md)) and reads it back before the manife
 file. Delete all data keeps `backup.folder` and `backup.installId` and clears every other setting. The browser asks for write permission again after a
 restart; until it is granted, nothing is written and the app shows a Reconnect banner. Safety copies do not go to the linked folder.
 
+With a linked folder the images of a set are files too. Each image the library holds is written once as `<folder>/media/<sha256>.<ext>` (the names the
+exporter gives `data/media/`; the extension comes from the image type, `.bin` when unknown) **before** the bundle, so a set never points at an image that
+is not there. A file counts as already there when it has the expected size, so a second backup writes none; every file written is read back and hashed
+before it counts. The manifest's optional `media` block holds `referenced` (images the bundle lists), `inFolder` and `missing` (ids whose bytes this browser
+does not hold, or holds damaged, so they have no file). A backup with missing images still succeeds and says so. An earlier set with the same text but a
+different `media` block is not "unchanged", so a set is written again when image bytes arrive later. The bundle stays text only; "Include images" embeds
+them in an exported file (Export backup) instead.
+
+A **replace** restore brings back the images the library then lacks from the linked folder's `media/` when permission is already granted, and Settings →
+Import has **Load images from backup folder** (it may ask for permission again). Each file is checked against the hash in its name; images the folder does
+not have, and files whose contents do not match their name, are counted and listed, never skipped silently.
+
 ## Importing from other formats
 
 CSV/TSV, Anki "Notes in Plain Text", pasted lines and Anki `.apkg` packages are **not** new bundle sources. Each is converted in the browser to an

@@ -3,6 +3,15 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
+## 0.48.0 — Your images in the backup folder
+
+_2026-12-25 · PR #49_
+
+- Backing up to your linked folder now also saves your images, once each, in a media folder next to the backups (with `data/` linked, that is `data/media/`). Later backups write only the images that are new, and each image file is read back and checked.
+- Restoring with “Replace all data” brings the images back from that folder, checking every file against its name; Settings → Import has “Load images from backup folder” for any that are still missing.
+- Anything that cannot be saved or loaded is named instead of skipped: images this browser has no good copy of, images the folder does not have, and files whose contents do not match their name.
+- The backup folder button no longer embeds images in the backup file; “Include images” now applies to Export backup only.
+
 ## 0.47.0 — Checked at full size
 
 _2026-12-25 · PR #48_

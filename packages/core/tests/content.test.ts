@@ -7,8 +7,11 @@ import {
   extractMediaIds,
   fromCloze,
   highlightsOf,
+  mediaFileName,
   mediaRef,
+  mimeForMediaExtension,
   parseHighlights,
+  parseMediaFileName,
   plainText,
   stripHighlights,
   toCloze,
@@ -46,6 +49,19 @@ describe('media refs and hashing', () => {
   it('extracts only well-formed media references', () => {
     const md = `${mediaRef(SHA_A, 'cell')} and ![x](media:short) and ![y](https://x/y.png)`;
     expect(extractMediaIds(md)).toEqual([SHA_A]);
+  });
+
+  it('names image files <sha256>.<ext> the way the exporter does, and reads the names back', () => {
+    expect(mediaFileName(SHA_A, 'image/jpeg')).toBe(`${SHA_A}.jpg`);
+    expect(mediaFileName(SHA_A, 'IMAGE/SVG+XML; charset=utf-8')).toBe(`${SHA_A}.svg`);
+    expect(mediaFileName(SHA_A, 'application/octet-stream')).toBe(`${SHA_A}.bin`);
+
+    expect(parseMediaFileName(`${SHA_A.toUpperCase()}.PNG`)).toEqual({ id: SHA_A, ext: 'png' });
+    expect(parseMediaFileName(SHA_A)).toEqual({ id: SHA_A, ext: '' });
+    expect(parseMediaFileName('index.json')).toBeUndefined();
+    expect(parseMediaFileName(`${SHA_A}.png.part`)).toBeUndefined();
+    expect(mimeForMediaExtension('JPEG')).toBe('image/jpeg');
+    expect(mimeForMediaExtension('bin')).toBeUndefined();
   });
 
   it('hashes equal content equally regardless of key order', () => {

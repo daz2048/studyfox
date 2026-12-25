@@ -8,11 +8,9 @@ import { useBackupFolder } from './useBackupFolder.ts';
 
 /** Settings: pick the folder backups are written into, and see whether it is connected. */
 export function BackupFolderCard({
-  includeMedia,
   run,
   busy,
 }: {
-  includeMedia: boolean;
   run: (includeMedia?: boolean, target?: BackupTarget) => Promise<void>;
   busy: boolean;
 }) {
@@ -63,7 +61,7 @@ export function BackupFolderCard({
           </p>
           <div className="flex flex-wrap gap-2">
             {state.status === 'ready' && (
-              <Button variant="primary" disabled={busy} onClick={() => void run(includeMedia)}>
+              <Button variant="primary" disabled={busy} onClick={() => void run()}>
                 {busy ? t('backup.folder.backingUp') : t('backup.folder.backUpNow')}
               </Button>
             )}

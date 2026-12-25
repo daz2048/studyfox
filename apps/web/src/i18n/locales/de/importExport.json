@@ -4,6 +4,8 @@
     "deck_other": "{{count}} Stapel",
     "card_one": "{{count}} Karte",
     "card_other": "{{count}} Karten",
+    "image_one": "{{count}} Bild",
+    "image_other": "{{count}} Bilder",
     "warnings_one": "{{count}} Warnung",
     "warnings_other": "{{count}} Warnungen"
   },
@@ -26,6 +28,7 @@
     "doneFolder": "Sicherung erstellt ({{items}}) in „{{folder}}“ als {{fileName}} und die gespeicherte Datei geprüft",
     "failed": "Sicherung fehlgeschlagen: {{message}}",
     "unchanged": "Seit deiner letzten Sicherung hat sich nichts geändert, daher wurde keine neue Datei geschrieben.",
+    "imagesMissing": "Nicht gesicherte Bilder: {{count}}. Dieser Browser hat keine brauchbare Kopie davon. Lade sie unter Import in den Einstellungen und sichere dann erneut.",
     "errors": {
       "size": "Diese Datei ist größer als {{limit}} und wurde daher nicht geöffnet.",
       "invalid": "Die Sicherung ist ungültig: {{detail}}",
@@ -37,7 +40,7 @@
     },
     "folder": {
       "title": "Sicherungsordner",
-      "help": "Studyfox schreibt jede Sicherung in den Unterordner backups des gewählten Ordners und liest sie zur Prüfung wieder ein, ohne jedes Mal einen Dialog. Der data-Ordner deines Projekts ist eine gute Wahl. Wenn der Browser fragt, wähle „Bei jedem Besuch zulassen“, damit der Ordner verbunden bleibt.",
+      "help": "Studyfox schreibt jede Sicherung in den Unterordner backups des gewählten Ordners und liest sie zur Prüfung wieder ein, ohne jedes Mal einen Dialog. Jedes Bild wird nur einmal gespeichert, im Unterordner media. Der data-Ordner deines Projekts ist eine gute Wahl. Wenn der Browser fragt, wähle „Bei jedem Besuch zulassen“, damit der Ordner verbunden bleibt.",
       "none": "Kein Sicherungsordner ausgewählt.",
       "ready": "Sicherungen werden in „{{name}}“ gespeichert, in dessen Unterordner backups.",
       "needsPermission": "„{{name}}“ braucht wieder deine Erlaubnis, bevor Studyfox dort Sicherungen speichern kann.",
@@ -54,6 +57,12 @@
       "linkFailed": "Dieser Ordner kann nicht verwendet werden: {{message}}",
       "unsupported": "Das Speichern von Sicherungen in einem Ordner erfordert Chrome oder Edge. Hier speichert „Sicherung exportieren“ eine Datei, die du selbst aufbewahrst."
     }
+  },
+  "images": {
+    "fromFolder": "Bilder aus „{{folder}}“: {{summary}}",
+    "loaded": "{{count}} geladen",
+    "notFound": "{{count}} nicht gefunden",
+    "mismatched": "{{count}} übersprungen (Dateiinhalt passt nicht zum Dateinamen)"
   },
   "table": {
     "item": "Element",
@@ -77,6 +86,7 @@
     },
     "cancel": "Abbrechen",
     "working": "Wird bearbeitet…",
+    "loadingImages": "Bilder werden geladen… {{done}}/{{total}}",
     "replaceAll": "Alle Daten ersetzen",
     "import": "Importieren",
     "sourceFile": "Datei: <strong>{{name}}</strong>",

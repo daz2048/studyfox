@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { parseBackupManifest } from '@julia-studyfox/core';
+import { mediaFileName, parseBackupManifest } from '@julia-studyfox/core';
 import { setSetting } from '../src/db/index.ts';
 import { deleteAllData } from '../src/db/repositories/counts.ts';
 import { SETTING_KEYS } from '../src/db/repositories/settings.ts';
@@ -7,17 +7,24 @@ import { backupErrorMessage, createBackup } from '../src/features/importExport/b
 import {
   BackupFolderError,
   BACKUP_SUBFOLDER,
+  folderMedia,
   folderSink,
   folderState,
   linkFolder,
+  MEDIA_SUBFOLDER,
   resolveFolderSink,
   settingsHandleStore,
   unlinkFolder,
   type HandleStore,
 } from '../src/features/importExport/backupFolder.ts';
-import { importBundle } from '../src/features/importExport/importBundle.ts';
+import { importBundle, validateBundle } from '../src/features/importExport/importBundle.ts';
+import {
+  describeImageLoad,
+  loadImagesFromLinkedFolder,
+} from '../src/features/importExport/restoreImages.ts';
+import { readBlob } from '../src/lib/binary.ts';
 import type { FolderHandle, FolderPermission } from '../src/lib/fileAccess.ts';
-import { freshDb, makeBundle, NOW } from './helpers.ts';
+import { freshDb, makeBundle, NOW, pngMedia } from './helpers.ts';
 
 const failure = (name: string) => new DOMException('simulated', name);
 
@@ -26,6 +33,8 @@ class FakeDirectory {
   readonly kind = 'directory' as const;
   readonly dirs = new Map<string, FakeDirectory>();
   readonly files = new Map<string, string>();
+  /** Files written as binary (images), by name. */
+  readonly blobs = new Map<string, Uint8Array<ArrayBuffer>>();
   permission: FolderPermission = 'granted';
   /** What the browser answers when it is asked for permission again. */
   answer: FolderPermission = 'granted';
@@ -47,7 +56,7 @@ class FakeDirectory {
   }
 
   async getFileHandle(name: string, opts?: { create?: boolean }) {
-    if (!this.files.has(name)) {
+    if (!this.files.has(name) && !this.blobs.has(name)) {
       if (!opts?.create) throw failure('NotFoundError');
       this.files.set(name, '');
     }
@@ -56,26 +65,42 @@ class FakeDirectory {
       name,
       createWritable: async () => {
         let text = '';
+        let bytes: Uint8Array<ArrayBuffer> | null = null;
         return {
-          write: async (chunk: string) => {
-            text += chunk;
+          write: async (chunk: string | Blob) => {
+            if (typeof chunk === 'string') text += chunk;
+            else bytes = new Uint8Array(await readBlob(chunk));
           },
           close: async () => {
-            this.files.set(name, text);
+            if (bytes) {
+              this.files.delete(name);
+              this.blobs.set(name, bytes);
+            } else {
+              this.blobs.delete(name);
+              this.files.set(name, text);
+            }
           },
           abort: async () => {},
         };
       },
-      getFile: async () => ({ text: async () => this.files.get(name) ?? '' }),
+      getFile: async () => {
+        const bytes = this.blobs.get(name);
+        if (bytes) return new File([bytes], name);
+        const text = this.files.get(name) ?? '';
+        return { size: text.length, text: async () => text };
+      },
     };
   }
 
   async removeEntry(name: string) {
-    if (!this.files.delete(name) && !this.dirs.delete(name)) throw failure('NotFoundError');
+    if (!this.files.delete(name) && !this.blobs.delete(name) && !this.dirs.delete(name)) {
+      throw failure('NotFoundError');
+    }
   }
 
   async *keys() {
     yield* this.files.keys();
+    yield* this.blobs.keys();
     yield* this.dirs.keys();
   }
 
@@ -279,5 +304,124 @@ describe('the stored link', () => {
       SETTING_KEYS.backupInstallId,
     ]);
     expect(await db.cards.count()).toBe(0);
+  });
+});
+
+describe('the media folder', () => {
+  it('keeps images in the media subfolder next to backups, and looking never creates it', async () => {
+    const root = new FakeDirectory('data');
+    const media = folderMedia(asHandle(root));
+    expect(await media.names()).toEqual([]);
+    expect(await media.size('a.png')).toBeNull();
+    expect(await media.read('a.png')).toBeNull();
+    expect(root.dirs.size).toBe(0);
+
+    await media.write('a.png', new Blob([new Uint8Array([1, 2, 3])]));
+    expect(root.dirs.get(MEDIA_SUBFOLDER)?.blobs.get('a.png')).toEqual(new Uint8Array([1, 2, 3]));
+    expect(root.dirs.has(BACKUP_SUBFOLDER)).toBe(false);
+    expect(await media.names()).toEqual(['a.png']);
+    expect(await media.size('a.png')).toBe(3);
+    expect(new Uint8Array(await readBlob((await media.read('a.png')) as File))).toEqual(
+      new Uint8Array([1, 2, 3]),
+    );
+
+    await media.remove('a.png');
+    await media.remove('a.png');
+    expect(await media.names()).toEqual([]);
+  });
+
+  it('says what went wrong when permission is gone', async () => {
+    const root = new FakeDirectory('data');
+    root.breakWith = 'NotAllowedError';
+    await expect(
+      folderMedia(asHandle(root)).write('a.png', new Blob([new Uint8Array([1])])),
+    ).rejects.toMatchObject({ name: 'BackupFolderError', code: 'permission', folderName: 'data' });
+  });
+
+  it('puts a backup in backups/ and its images in media/, and a second backup writes no image', async () => {
+    const db = freshDb();
+    await importBundle(db, await makeBundle());
+    const root = new FakeDirectory('data');
+    const sink = folderSink(asHandle(root));
+    const png = await pngMedia();
+    const image = mediaFileName(png.id, png.mime);
+
+    const first = await createBackup(db, { sink, now: NOW });
+    expect(first.images).toEqual({ referenced: 1, inFolder: 1, written: 1, missing: 0 });
+    expect([...(root.dirs.get(MEDIA_SUBFOLDER)?.blobs.keys() ?? [])]).toEqual([image]);
+    expect(root.dirs.get(BACKUP_SUBFOLDER)?.blobs.size).toBe(0);
+
+    root.dirs.get(MEDIA_SUBFOLDER)?.blobs.set(image, new Uint8Array(png.size));
+    const second = await createBackup(db, { sink, now: NOW + 1000 });
+    // Same size, so the file counts as there; hashes are checked when images are written and restored.
+    expect(second).toMatchObject({ status: 'unchanged', images: { written: 0, inFolder: 1 } });
+  });
+});
+
+describe('loading images from the linked folder', () => {
+  /** A library backed up to a folder, then restored as text only: its image rows are listed without bytes. */
+  async function restoredWithoutImages() {
+    pickerReturns(async () => null);
+    const db = freshDb();
+    await importBundle(db, await makeBundle());
+    const root = new FakeDirectory('data');
+    await createBackup(db, { sink: folderSink(asHandle(root)), now: NOW });
+    const png = await pngMedia();
+    const backups = root.dirs.get(BACKUP_SUBFOLDER);
+    const bundleName = [...(backups?.files.keys() ?? [])].find(
+      (n) => !n.endsWith('.manifest.json'),
+    );
+    const prepared = validateBundle(JSON.parse(backups?.files.get(bundleName ?? '') ?? ''));
+    if (!prepared.ok) throw new Error(prepared.errors.join());
+
+    await deleteAllData(db);
+    await importBundle(db, prepared.bundle, { mode: 'replace' });
+    const store = memoryStore();
+    store.held = asHandle(root);
+    expect((await db.media.get(png.id))?.blob).toBeUndefined();
+    return { db, root, store, id: png.id, file: mediaFileName(png.id, png.mime) };
+  }
+
+  it('brings the images back after a restore, once, and reports what it did', async () => {
+    const { db, store, id } = await restoredWithoutImages();
+
+    const loaded = await loadImagesFromLinkedFolder(db, { store });
+    expect(loaded?.folder).toBe('data');
+    expect(loaded?.result).toMatchObject({ loaded: 1, notFound: [], mismatched: [] });
+    expect(loaded && describeImageLoad(loaded)).toBe('Images from “data”: 1 loaded');
+    expect((await db.media.get(id))?.blob).toBeDefined();
+    expect(await loadImagesFromLinkedFolder(db, { store })).toBeNull();
+  });
+
+  it('lists an image the folder does not have, and refuses a file that is not that image', async () => {
+    const { db, root, store, id, file } = await restoredWithoutImages();
+    const images = root.dirs.get(MEDIA_SUBFOLDER);
+
+    images?.blobs.delete(file);
+    const gone = await loadImagesFromLinkedFolder(db, { store });
+    expect(gone?.result).toMatchObject({ loaded: 0, notFound: [id] });
+    expect(gone && describeImageLoad(gone)).toBe('Images from “data”: 0 loaded, 1 not found there');
+
+    images?.blobs.set(file, new Uint8Array([1, 2, 3]));
+    const damaged = await loadImagesFromLinkedFolder(db, { store });
+    expect(damaged?.result).toMatchObject({ loaded: 0, notFound: [], mismatched: [file] });
+    expect((await db.media.get(id))?.blob).toBeUndefined();
+  });
+
+  it('reads a folder that needs permission only when asked, and fails when permission is refused', async () => {
+    const { db, root, store } = await restoredWithoutImages();
+    root.permission = 'prompt';
+    expect(await loadImagesFromLinkedFolder(db, { store })).toBeNull();
+    expect(root.asked).toBe(0);
+
+    root.answer = 'denied';
+    await expect(loadImagesFromLinkedFolder(db, { store, ask: true })).rejects.toMatchObject({
+      code: 'permission',
+    });
+
+    root.answer = 'granted';
+    const loaded = await loadImagesFromLinkedFolder(db, { store, ask: true });
+    expect(loaded?.result.loaded).toBe(1);
+    expect(root.asked).toBe(2);
   });
 });

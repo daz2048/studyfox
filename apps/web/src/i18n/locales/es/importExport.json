@@ -6,6 +6,9 @@
     "card_one": "{{count}} tarjeta",
     "card_many": "{{count}} de tarjetas",
     "card_other": "{{count}} tarjetas",
+    "image_one": "{{count}} imagen",
+    "image_many": "{{count}} de imágenes",
+    "image_other": "{{count}} imágenes",
     "warnings_one": "{{count}} aviso",
     "warnings_many": "{{count}} de avisos",
     "warnings_other": "{{count}} avisos"
@@ -29,6 +32,7 @@
     "doneFolder": "Copia de seguridad hecha ({{items}}) en «{{folder}}» como {{fileName}}, y el archivo guardado se ha comprobado",
     "failed": "Error en la copia de seguridad: {{message}}",
     "unchanged": "No ha cambiado nada desde tu última copia de seguridad, así que no se escribió ningún archivo nuevo.",
+    "imagesMissing": "Imágenes sin guardar: {{count}}. Este navegador no tiene una copia válida de ellas. Cárgalas en Ajustes, en Importar, y vuelve a hacer una copia de seguridad.",
     "errors": {
       "size": "Este archivo supera {{limit}}, así que no se abrió.",
       "invalid": "La copia de seguridad no es válida: {{detail}}",
@@ -40,7 +44,7 @@
     },
     "folder": {
       "title": "Carpeta de copias de seguridad",
-      "help": "Studyfox escribe cada copia en la subcarpeta backups de la carpeta elegida y la vuelve a leer para comprobarla, sin cuadros de diálogo cada vez. La carpeta data de tu proyecto es una buena opción. Cuando el navegador te lo pregunte, elige «Permitir en cada visita» para que la carpeta siga conectada.",
+      "help": "Studyfox escribe cada copia en la subcarpeta backups de la carpeta elegida y la vuelve a leer para comprobarla, sin cuadros de diálogo cada vez. Cada imagen se guarda una sola vez, en su subcarpeta media. La carpeta data de tu proyecto es una buena opción. Cuando el navegador te lo pregunte, elige «Permitir en cada visita» para que la carpeta siga conectada.",
       "none": "No se ha elegido ninguna carpeta de copias de seguridad.",
       "ready": "Las copias se guardan en «{{name}}», en su subcarpeta backups.",
       "needsPermission": "«{{name}}» necesita de nuevo tu permiso para que Studyfox pueda guardar copias allí.",
@@ -57,6 +61,12 @@
       "linkFailed": "No se pudo usar esa carpeta: {{message}}",
       "unsupported": "Guardar copias en una carpeta requiere Chrome o Edge. Aquí, «Exportar copia de seguridad» guarda un archivo que conservas tú."
     }
+  },
+  "images": {
+    "fromFolder": "Imágenes de «{{folder}}»: {{summary}}",
+    "loaded": "cargadas: {{count}}",
+    "notFound": "no encontradas: {{count}}",
+    "mismatched": "omitidas (el contenido del archivo no coincide con su nombre): {{count}}"
   },
   "table": {
     "item": "Elemento",
@@ -80,6 +90,7 @@
     },
     "cancel": "Cancelar",
     "working": "Trabajando…",
+    "loadingImages": "Cargando imágenes… {{done}}/{{total}}",
     "replaceAll": "Reemplazar todos los datos",
     "import": "Importar",
     "sourceFile": "Archivo: <strong>{{name}}</strong>",
