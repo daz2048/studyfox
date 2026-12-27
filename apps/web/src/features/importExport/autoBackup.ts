@@ -36,6 +36,14 @@ export interface AutoBackupSetting {
 
 export const DEFAULT_AUTO_BACKUP: AutoBackupSetting = { enabled: true, interval: 'day' };
 
+const BACKED_UP_SETTING_KEYS = [
+  SETTING_KEYS.newPerDay,
+  SETTING_KEYS.questionMode,
+  SETTING_KEYS.desiredRetention,
+  SETTING_KEYS.mascot,
+  SETTING_KEYS.profileName,
+] as const;
+
 /** The first check after the app opens waits, so the first screen is never competing with a backup. */
 export const AUTO_START_DELAY_MS = 3_000;
 /** While the tab is visible, a check runs this often; most find nothing to do. */
@@ -150,6 +158,7 @@ export function createAutoBackup(db: AppDb, env: AutoBackupEnv = browserEnv(db))
   let nextDueAt = 0;
   let seenInterval: AutoInterval | null = null;
   let lastAttemptAt = Number.NEGATIVE_INFINITY;
+  let ignoreCheckedReference = false;
   let chain: Promise<unknown> = Promise.resolve();
 
   async function fail(error: unknown, now: number, record: boolean): Promise<AutoResult> {
@@ -204,7 +213,9 @@ export function createAutoBackup(db: AppDb, env: AutoBackupEnv = browserEnv(db))
         typeof installId === 'string'
           ? (sets.find((set) => set.manifest.installId === installId)?.manifest.verified.at ?? null)
           : null;
-      reference = newest === null ? null : Math.max(newest, checked ?? newest);
+      reference =
+        newest === null || ignoreCheckedReference ? newest : Math.max(newest, checked ?? newest);
+      ignoreCheckedReference = false;
     } catch (e) {
       return fail(e, now, true);
     }
@@ -250,24 +261,30 @@ export function createAutoBackup(db: AppDb, env: AutoBackupEnv = browserEnv(db))
       retryAt = 0;
       nextDueAt = 0;
       dirty = true;
+      ignoreCheckedReference = true;
       generation += 1;
     },
   };
 }
 
 /**
- * Calls `onChange` whenever a table a backup contains is written, in this tab or another. Writes to settings and
- * import history do not count: a backup records its own progress there, which would keep the data "changed".
+ * Calls `onChange` whenever a table a backup contains is written, in this tab or another. The saved settings that
+ * enter a bundle also count; install-local backup progress and import history do not.
  */
 export function watchContentChanges(db: AppDb, onChange: () => void): () => void {
   const prefix = `idb://${db.name}/`;
   const tables = new Set(db.contentTables.map((table) => table.name));
-  const listener = (parts: Record<string, unknown>) => {
-    const touched = Object.keys(parts).some(
+  const settingsPart = `idb://${db.name}/${db.settings.name}/`;
+  const listener = (parts: ObservabilitySet) => {
+    const contentTouched = Object.keys(parts).some(
       (part) =>
         part.startsWith(prefix) && tables.has(part.slice(prefix.length).split('/')[0] ?? ''),
     );
-    if (touched) onChange();
+    const changedSettings = parts[settingsPart];
+    const exportedSettingTouched =
+      changedSettings !== undefined &&
+      BACKED_UP_SETTING_KEYS.some((key) => RangeSet(changedSettings).hasKey(key));
+    if (contentTouched || exportedSettingTouched) onChange();
   };
   Dexie.on.storagemutated.subscribe(listener);
   return () => Dexie.on.storagemutated.unsubscribe(listener);

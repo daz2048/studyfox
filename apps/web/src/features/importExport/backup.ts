@@ -25,6 +25,7 @@ import type { SaveKind } from '../../lib/fileAccess.ts';
 import { i18n } from '../../i18n/index.ts';
 import { fileStamp, formatBytes } from '../../lib/format.ts';
 import { newId } from '../../lib/ids.ts';
+import { SEED_ID } from '../gems/rules.ts';
 import { buildInfo } from '../releases/buildInfo.ts';
 import { cappedMs } from '../history/sessions.ts';
 import { loadSavedStudySettings } from '../settings/studySettings.ts';
@@ -476,7 +477,21 @@ export async function recordBackupFailure(
 /** True when the library holds anything a wipe would destroy, and so anything worth a backup. */
 export async function hasContent(db: AppDb): Promise<boolean> {
   const { folders, decks, cards, schedule, reviewLogs, media, deletions } = await tableCounts(db);
-  return folders + decks + cards + schedule + reviewLogs + media + deletions > 0;
+  if (folders + decks + cards + schedule + reviewLogs + media + deletions > 0) return true;
+  const [gemLedger, mascots, study, mascot, profileName] = await Promise.all([
+    db.gemLedger.toArray(),
+    db.mascots.count(),
+    loadSavedStudySettings(db),
+    getSetting<unknown>(db, SETTING_KEYS.mascot, undefined),
+    getProfileName(db),
+  ]);
+  return (
+    gemLedger.some((entry) => entry.id !== SEED_ID) ||
+    mascots > 0 ||
+    Object.keys(study).length > 0 ||
+    typeof mascot === 'string' ||
+    typeof profileName === 'string'
+  );
 }
 
 /** Runs one backup at a time across hooks and tabs. Where Web Locks is missing (tests), only within this page. */

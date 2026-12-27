@@ -12,6 +12,7 @@ import {
   BACKUP_FOLDER_CHANGED,
   BackupFolderError,
 } from '../src/features/importExport/backupFolder.ts';
+import { SEED_ID } from '../src/features/gems/rules.ts';
 import {
   AUTO_INTERVAL_MS,
   AUTO_RETRY_DELAYS_MS,
@@ -182,6 +183,22 @@ describe('when an automatic backup is made', () => {
     expect(t.sets()).toBe(1);
   });
 
+  it('does not inherit another folder’s recent check time after linking a new folder', async () => {
+    const t = await setup();
+    const next = memorySink(memoryMedia().store);
+    await createBackup(t.db, { sink: next.sink, reason: 'auto', now: NOW });
+    await createDeck(t.db, { title: 'Only changed after the old set' });
+    await setSetting(t.db, SETTING_KEYS.backupLastCheckedAt, NOW + 25 * HOUR);
+
+    const tab = t.tab();
+    t.folder.value = { status: 'ready', sink: next.sink };
+    tab.folderChanged();
+    t.clock.now = NOW + 25 * HOUR;
+
+    expect((await tab.run('timer')).outcome).toBe('saved');
+    expect([...next.files.keys()].filter(isManifest)).toHaveLength(2);
+  });
+
   it('does not let another installation postpone this one’s interval', async () => {
     const t = await setup();
     const tab = t.tab();
@@ -319,6 +336,42 @@ describe('when it does nothing', () => {
     expect((await blank.tab().run('start')).outcome).toBe('empty');
     expect(blank.files.size).toBe(0);
   });
+
+  it('ignores the initial gem seed but backs up settings and later gem activity', async () => {
+    const seed = freshDb();
+    await seed.gemLedger.add({
+      id: SEED_ID,
+      at: NOW,
+      kind: 'grant',
+      gems: 25,
+      item: 'freeze',
+      qty: 1,
+    });
+    const { sink, files } = memorySink(memoryMedia().store);
+    let now = NOW;
+    const env: AutoBackupEnv = {
+      now: () => now,
+      folder: async () => ({ status: 'ready', sink }),
+      permissionLost: () => undefined,
+    };
+    expect((await createAutoBackup(seed, env).run('start')).outcome).toBe('empty');
+    expect(files.size).toBe(0);
+
+    await setSetting(seed, SETTING_KEYS.profileName, 'Julia');
+    expect((await createAutoBackup(seed, env).run('start')).outcome).toBe('saved');
+
+    await deleteAllData(seed);
+    await seed.gemLedger.add({
+      id: 'purchase-1',
+      at: NOW,
+      kind: 'purchase',
+      gems: -5,
+      item: 'hint',
+      qty: 1,
+    });
+    now += 25 * HOUR;
+    expect((await createAutoBackup(seed, env).run('start')).outcome).toBe('saved');
+  });
 });
 
 describe('when the folder fails', () => {
@@ -452,7 +505,7 @@ describe('failure records', () => {
 });
 
 describe('watching for changes', () => {
-  it('reports writes to backed-up tables, not to settings or import history', async () => {
+  it('reports writes to backed-up tables and exported settings, not backup progress', async () => {
     const db = freshDb();
     let changes = 0;
     const stop = watchContentChanges(db, () => {
@@ -468,8 +521,16 @@ describe('watching for changes', () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(changes).toBe(afterImport);
 
-    await createDeck(db, { title: 'New' });
+    await setSetting(db, SETTING_KEYS.profileName, 'Julia');
     await vi.waitFor(() => expect(changes).toBeGreaterThan(afterImport));
+    const afterProfile = changes;
+
+    await setSetting(db, SETTING_KEYS.backupLastCheckedAt, 3);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(changes).toBe(afterProfile);
+
+    await createDeck(db, { title: 'New' });
+    await vi.waitFor(() => expect(changes).toBeGreaterThan(afterProfile));
 
     stop();
     const stopped = changes;
