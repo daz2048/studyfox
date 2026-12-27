@@ -1,21 +1,7 @@
-import { type Page } from '@playwright/test';
-import { importBundleThroughUi } from './support/app.ts';
+import { importBundleThroughUi, rate } from './support/app.ts';
 import { expect, test } from './support/test.ts';
 
 const ALPHA = 'deck-alpha';
-
-/** Shows the answer of the flashcard on screen and rates it with a key (1 = Again … 4 = Easy). */
-async function rate(page: Page, key: string) {
-  const progress = page.getByTestId('study-progress');
-  const before = await progress.innerText();
-  await page.keyboard.press('Space');
-  await expect(page.getByRole('group', { name: /how well/i })).toBeVisible();
-  await page.keyboard.press(key);
-  await page.waitForFunction(
-    (prev) => document.querySelector('[data-testid="study-progress"]')?.textContent !== prev,
-    before,
-  );
-}
 
 test('study history: a session shows up, opens answer by answer, and its mistake can be restudied', async ({
   page,

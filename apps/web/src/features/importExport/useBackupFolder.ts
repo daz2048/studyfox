@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDb } from '../../components/DbContext.tsx';
 import { useToast } from '../../components/Toast.tsx';
+import { clearFolderFailure } from './backup.ts';
 import {
   BACKUP_FOLDER_CHANGED,
   folderState,
@@ -57,6 +58,8 @@ export function useBackupFolder(): {
   const reconnect = useCallback(async () => {
     if (state?.status !== 'needs-permission') return;
     const granted = (await requestFolderPermission(state.handle)) === 'granted';
+    // A permission failure recorded while it lapsed is over once it is granted again.
+    if (granted) await clearFolderFailure(db);
     notifyFolderChanged();
     toast(
       granted
@@ -64,7 +67,7 @@ export function useBackupFolder(): {
         : t('backup.folder.reconnectRefused'),
       granted ? 'success' : 'error',
     );
-  }, [state, t, toast]);
+  }, [db, state, t, toast]);
 
   return { state, store, reconnect };
 }

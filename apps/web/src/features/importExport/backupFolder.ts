@@ -61,8 +61,16 @@ export const settingsHandleStore = (db: AppDb): HandleStore => ({
     const stored = await getSetting<unknown>(db, SETTING_KEYS.backupFolder, null);
     return isFolderHandle(stored) ? stored : null;
   },
-  set: (handle) => setSetting(db, SETTING_KEYS.backupFolder, handle),
-  clear: () => db.settings.delete(SETTING_KEYS.backupFolder),
+  set: (handle) =>
+    db.transaction('rw', db.settings, async () => {
+      await setSetting(db, SETTING_KEYS.backupFolder, handle);
+      await db.settings.delete(SETTING_KEYS.backupLastCheckedAt);
+    }),
+  clear: () =>
+    db.transaction('rw', db.settings, async () => {
+      await db.settings.delete(SETTING_KEYS.backupFolder);
+      await db.settings.delete(SETTING_KEYS.backupLastCheckedAt);
+    }),
 });
 
 /** What the browser says about write access right now; a browser without the API has nothing to ask. */

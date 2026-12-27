@@ -295,6 +295,7 @@ export const AREAS: Record<string, Area> = {
       'backupFolder',
       'backupFolderUi',
       'backupImages',
+      'autoBackup',
       'publicDecks',
       'importFormats',
       'exportFormats',
@@ -308,6 +309,7 @@ export const AREAS: Record<string, Area> = {
       'public-catalog',
       'import-formats',
       'scale',
+      'auto-backup',
     ],
   },
   study: {

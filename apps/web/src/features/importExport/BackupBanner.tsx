@@ -12,8 +12,11 @@ import {
   backupErrorMessage,
   backupStatus,
   createBackup,
+  describeBackupFailure,
   hasWorkWorthBackingUp,
+  parseBackupErrorRecord,
   recordBackupFailure,
+  type BackupErrorRecord,
 } from './backup.ts';
 import { notifyFolderChanged, resolveFolderSink, settingsHandleStore } from './backupFolder.ts';
 import { describeCounts } from './describeCounts.ts';
@@ -29,6 +32,16 @@ export function useLastVerifiedBackup(): number | null | undefined {
   const db = useDb();
   return useLiveQuery(
     () => getSetting<number | null>(db, SETTING_KEYS.backupLastVerifiedAt, null),
+    [db],
+  );
+}
+
+/** The last backup attempt that failed and has not been followed by a good one; `null` when there is none. */
+export function useLastBackupFailure(): BackupErrorRecord | null | undefined {
+  const db = useDb();
+  return useLiveQuery(
+    async () =>
+      parseBackupErrorRecord(await getSetting<unknown>(db, SETTING_KEYS.backupLastError, null)),
     [db],
   );
 }
@@ -110,6 +123,7 @@ export function BackupBanner() {
     () => (last === null ? hasWorkWorthBackingUp(db) : Promise.resolve(true)),
     [db, last],
   );
+  const failure = useLastBackupFailure();
   const { run, busy } = useBackupAction();
   const { state: folder, reconnect } = useBackupFolder();
   const [snoozing, setSnoozing] = useState(false);
@@ -141,9 +155,11 @@ export function BackupBanner() {
     return null;
   // A linked folder that lost its permission needs a click whatever the age of the last backup.
   const disconnected = folder?.status === 'needs-permission' ? folder : null;
-  if (!disconnected && (last === undefined || !worthFirstBackup)) return null;
+  // So does a failed attempt, until a backup works; the disconnected folder is the more useful thing to say first.
+  const failed = !disconnected && failure ? failure : null;
+  if (!disconnected && !failed && (last === undefined || !worthFirstBackup)) return null;
   const status = last === undefined ? 'fresh' : backupStatus(last, now);
-  if (!disconnected && status === 'fresh') return null;
+  if (!disconnected && !failed && status === 'fresh') return null;
 
   return (
     <aside
@@ -156,6 +172,10 @@ export function BackupBanner() {
           <p>
             <strong>{t('backup.banner.folderDisconnected', { name: disconnected.name })}</strong>{' '}
             {t('backup.banner.folderBody')}
+          </p>
+        ) : failed ? (
+          <p>
+            <strong>{t('backup.banner.failed')}</strong> {describeBackupFailure(failed)}
           </p>
         ) : (
           <p>
@@ -175,7 +195,7 @@ export function BackupBanner() {
             </Button>
           ) : (
             <Button size="sm" variant="primary" disabled={busy} onClick={() => void run()}>
-              {t('backup.banner.backUpNow')}
+              {failed ? t('backup.banner.tryAgain') : t('backup.banner.backUpNow')}
             </Button>
           )}
           <Button size="sm" disabled={snoozing} onClick={() => void snooze()}>

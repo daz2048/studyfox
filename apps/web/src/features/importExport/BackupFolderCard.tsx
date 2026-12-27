@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/Button.tsx';
+import { useDb } from '../../components/DbContext.tsx';
 import { useToast } from '../../components/Toast.tsx';
-import { backupErrorMessage } from './backup.ts';
+import { backupErrorMessage, clearFolderFailure } from './backup.ts';
 import { linkFolder, notifyFolderChanged, unlinkFolder } from './backupFolder.ts';
+import { AutoBackupSettings } from './AutoBackupSettings.tsx';
 import type { BackupTarget } from './BackupBanner.tsx';
 import { useBackupFolder } from './useBackupFolder.ts';
 
@@ -16,6 +18,7 @@ export function BackupFolderCard({
 }) {
   const { t } = useTranslation('importExport');
   const toast = useToast();
+  const db = useDb();
   const { state, store, reconnect } = useBackupFolder();
 
   const choose = async () => {
@@ -23,6 +26,8 @@ export function BackupFolderCard({
       // First thing in the click handler: the browser's picker needs the click's user activation.
       const handle = await linkFolder(store);
       if (!handle) return;
+      // Whatever went wrong with the folder before was about the old one.
+      await clearFolderFailure(db);
       notifyFolderChanged();
       toast(t('backup.folder.linked', { name: handle.name }), 'success');
     } catch (e) {
@@ -44,12 +49,17 @@ export function BackupFolderCard({
     >
       <h3 className="font-semibold">{t('backup.folder.title')}</h3>
       {state.status === 'unsupported' ? (
-        <p
-          className="text-sm text-slate-500 dark:text-slate-400"
-          data-testid="backup-folder-unsupported"
-        >
-          {t('backup.folder.unsupported')}
-        </p>
+        <>
+          <p
+            className="text-sm text-slate-500 dark:text-slate-400"
+            data-testid="backup-folder-unsupported"
+          >
+            {t('backup.folder.unsupported')}
+          </p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            {t('backup.auto.needsFolder')}
+          </p>
+        </>
       ) : (
         <>
           <p className="text-sm" data-testid="backup-folder-status">
@@ -78,6 +88,16 @@ export function BackupFolderCard({
             )}
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">{t('backup.folder.help')}</p>
+          {state.status === 'unlinked' ? (
+            <p
+              className="text-sm text-slate-500 dark:text-slate-400"
+              data-testid="auto-backup-needs-folder"
+            >
+              {t('backup.auto.needsFolder')}
+            </p>
+          ) : (
+            <AutoBackupSettings paused={state.status === 'needs-permission'} />
+          )}
         </>
       )}
     </div>

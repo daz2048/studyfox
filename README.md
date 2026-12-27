@@ -129,12 +129,12 @@ the last backup is older than 7 days. Keep backups in `data/backups/` (committed
 Images are not in git: they live in IndexedDB and in `data/media/` (gitignored), so include that folder in your
 normal machine backup.
 
-Backups start when you click; nothing runs on a schedule yet. In Chrome and Edge the save dialog's file is read back and checked before it counts, and you
+Backups start when you click, and with a linked folder they also run by themselves while the app is open: shortly after it opens, every 15 minutes, after a study
+session and when you leave the tab, at most once per interval you choose (daily by default) when something changed. Nothing runs while the app is closed. In Chrome and Edge the save dialog's file is read back and checked before it counts, and you
 can link a backup folder (Settings → Backup folder; the project's `data/` folder fits) so each backup is written there and checked without a dialog; the
 browser may ask permission again after a restart. A backup to that folder also saves each image once, as `media/<sha256>.<ext>` beside `backups/`, and a
 restore brings the images back from it; images the library cannot save or the folder cannot give back are listed. A plain download (Firefox, Safari) cannot be checked. Before a replace-restore or "Delete all data", the
-app saves a verified safety copy inside the browser (the last 3 are kept, and Settings can undo from them); "Clear site data" deletes them too. Automatic
-backups and a restore assistant are planned as
+app saves a verified safety copy inside the browser (the last 3 are kept, and Settings can undo from them); "Clear site data" deletes them too. A restore assistant is planned as
 [B12](backlog/partially-done/B12-automatic-backups-and-restore-safety.md); do that before relying on the app for real data.
 
 ## Status

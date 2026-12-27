@@ -29,7 +29,9 @@
       "remindFailed": "Nie udało się odłożyć przypomnienia o kopii zapasowej: {{message}}",
       "folderDisconnected": "Folder kopii zapasowych „{{name}}” jest odłączony.",
       "folderBody": "Studyfox nie może tam zapisywać kopii, dopóki go nie połączysz ponownie.",
-      "reconnect": "Połącz folder ponownie"
+      "reconnect": "Połącz folder ponownie",
+      "failed": "Ostatnia próba utworzenia kopii zapasowej się nie powiodła.",
+      "tryAgain": "Spróbuj ponownie"
     },
     "doneDownloaded": "Kopia zapasowa gotowa ({{items}}), zapisana w pobranych plikach jako {{fileName}}",
     "doneSaved": "Kopia zapasowa gotowa ({{items}}), zapisana jako {{fileName}}",
@@ -64,6 +66,19 @@
       "reconnectRefused": "Nie udzielono zgody. Wybierz folder ponownie w Ustawieniach lub go odłącz.",
       "linkFailed": "Nie można użyć tego folderu: {{message}}",
       "unsupported": "Zapisywanie kopii w folderze wymaga Chrome lub Edge. Tutaj „Eksportuj kopię zapasową” zapisuje plik, który przechowujesz samodzielnie."
+    },
+    "auto": {
+      "enable": "Twórz kopie automatycznie",
+      "enableHint": "Gdy Studyfox jest otwarty, zapisuje kopię w tym folderze po sesji nauki, a poza tym najwyżej raz w wybranym odstępie, jeśli coś się zmieniło. Gdy aplikacja jest zamknięta, nic się nie dzieje.",
+      "interval": "Najwyżej raz na",
+      "intervals": {
+        "hour": "godzinę",
+        "day": "dzień",
+        "week": "tydzień"
+      },
+      "paused": "Wstrzymano do czasu ponownego połączenia folderu.",
+      "needsFolder": "Automatyczne kopie zapasowe wymagają folderu kopii zapasowych.",
+      "saveFailed": "Nie udało się zapisać tego wyboru: {{message}}"
     }
   },
   "images": {

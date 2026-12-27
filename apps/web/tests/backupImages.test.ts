@@ -6,55 +6,11 @@ import { createBackup } from '../src/features/importExport/backup.ts';
 import { storeImages, type ImageEntry } from '../src/features/importExport/backupImages.ts';
 import type { BackupSink, MediaStore } from '../src/features/importExport/backupSinks.ts';
 import { importBundle } from '../src/features/importExport/importBundle.ts';
-import { readBlob } from '../src/lib/binary.ts';
 import { inPool } from '../src/lib/pool.ts';
 import { freshDb, makeBundle, NOW } from './helpers.ts';
+import { isManifest, memoryMedia, memorySink } from './memorySink.ts';
 
 const HOUR = 3_600_000;
-const isManifest = (name: string) => name.endsWith('.manifest.json');
-
-/** An image folder in memory that logs what is written and removed; tests replace its methods to inject failures. */
-function memoryMedia(log: string[] = []) {
-  const files = new Map<string, Uint8Array<ArrayBuffer>>();
-  const store: MediaStore = {
-    names: async () => [...files.keys()],
-    size: async (name) => files.get(name)?.byteLength ?? null,
-    write: async (name, data) => {
-      log.push(`image ${name}`);
-      files.set(name, new Uint8Array(await readBlob(data)));
-    },
-    read: async (name) => {
-      const bytes = files.get(name);
-      return bytes ? new File([bytes], name) : null;
-    },
-    remove: async (name) => {
-      files.delete(name);
-    },
-  };
-  return { store, files, log };
-}
-
-/** A folder-like sink in memory; give it a media store to make it keep images as files. */
-function memorySink(media?: MediaStore, log: string[] = []) {
-  const files = new Map<string, string>();
-  const sink: BackupSink = {
-    keepsSets: true,
-    write: async (name, text) => {
-      log.push(isManifest(name) ? `manifest ${name}` : `bundle ${name}`);
-      files.set(name, text);
-      return 'saved';
-    },
-    read: async (name) => files.get(name) ?? null,
-    list: async () => [...files.keys()],
-    remove: async (name) => {
-      files.delete(name);
-    },
-    exists: async (name) => files.has(name),
-    ...(media ? { media } : {}),
-  };
-  return { sink, files, log };
-}
-
 /** A second image next to the fixture's, stored the way pasting one stores it. */
 async function addImage(db: AppDb, bytes: number[]): Promise<ImageEntry> {
   const data = new Uint8Array(bytes);

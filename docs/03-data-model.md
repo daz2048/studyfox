@@ -169,6 +169,14 @@ A **replace** restore brings back the images the library then lacks from the lin
 Import has **Load images from backup folder** (it may ask for permission again). Each file is checked against the hash in its name; images the folder does
 not have, and files whose contents do not match their name, are counted and listed, never skipped silently.
 
+**Automatic backups** (`backup.auto`, an install-local `settings` row `{ enabled, interval: 'hour' | 'day' | 'week' }`, default on and daily, kept by Delete all data)
+write `auto` sets into the linked folder while the app is open: shortly after it opens, every 15 minutes while the tab is visible, after a study session, and when
+the tab is hidden. They never ask for permission and never write an empty library. A backup is due when the newest set (or the last "nothing changed" check,
+`backup.lastCheckedAt`) is at least one interval old and something changed here since, or a finished session came more than five minutes after the last backup.
+Failures back off 1, 5 and 30 minutes, then stop until a backup works, the folder is linked again or the app reopens; the reason is in `backup.lastError` and shown
+in the banner. Retention keeps the newest 5 `auto` sets plus one per day for 7 days, per week for 4 weeks and per month for 12 months, and never prunes manual sets
+or other profiles' sets.
+
 ## Importing from other formats
 
 CSV/TSV, Anki "Notes in Plain Text", pasted lines and Anki `.apkg` packages are **not** new bundle sources. Each is converted in the browser to an

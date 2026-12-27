@@ -2,6 +2,7 @@ import { getProfileName } from '../profile/name.ts';
 import {
   BACKUP_MANIFEST_SCHEMA_ID,
   BACKUP_MANIFEST_VERSION,
+  BACKUP_ERROR_CODES,
   BackupError,
   checkBundleIntegrity,
   emptyBundle,
@@ -17,12 +18,14 @@ import {
   type ExportBundle,
 } from '@julia-studyfox/core';
 import type { AppDb } from '../../db/dexie.ts';
+import { tableCounts } from '../../db/repositories/counts.ts';
 import { getSetting, setSetting, SETTING_KEYS } from '../../db/repositories/settings.ts';
 import { bytesToBase64, readBlob } from '../../lib/binary.ts';
 import type { SaveKind } from '../../lib/fileAccess.ts';
 import { i18n } from '../../i18n/index.ts';
 import { fileStamp, formatBytes } from '../../lib/format.ts';
 import { newId } from '../../lib/ids.ts';
+import { SEED_ID } from '../gems/rules.ts';
 import { buildInfo } from '../releases/buildInfo.ts';
 import { cappedMs } from '../history/sessions.ts';
 import { loadSavedStudySettings } from '../settings/studySettings.ts';
@@ -52,41 +55,88 @@ export const manifestFileName = (bundleFile: string) =>
 /** Image addresses copied from Gizmo's CDN can carry signed query parameters; backups keep only the address. */
 export const withoutQuery = (url: string): string => url.split(/[?#]/, 1)[0] ?? '';
 
+/** One image row as a backup needs it: its details, and its bytes only when they are to be embedded. */
+interface MediaEntry {
+  id: string;
+  mime: string;
+  size: number;
+  sourceUrl?: string;
+  /** The library holds bytes for this image (an uploaded mascot is only backed up when it does). */
+  stored: boolean;
+  bytes?: Blob | ArrayBuffer;
+}
+
 /** Reads every content table (and the saved settings) in one transaction so the backup is a consistent snapshot. */
 export async function buildBackupBundle(
   db: AppDb,
   opts: BackupOptions = {},
 ): Promise<ExportBundle> {
   const now = opts.now ?? Date.now();
-  const [
+  // Image bytes are read one row at a time and kept only when they go into the file (embedded images and uploaded
+  // mascots), so a backup of a large library never holds every image in memory.
+  const media: MediaEntry[] = [];
+  const {
     folders,
     decks,
     cards,
     schedule,
     reviewLogs,
-    media,
     deletions,
     study,
     mascots,
     mascot,
     gemLedger,
     profileName,
-  ] = await db.transaction('r', [...db.contentTables, db.settings], () =>
-    Promise.all([
+  } = await db.transaction('r', [...db.contentTables, db.settings], async () => {
+    const mascots = await db.mascots.toArray();
+    const mascotIds = new Set(mascots.map((m) => m.id));
+    const [
+      folders,
+      decks,
+      cards,
+      schedule,
+      reviewLogs,
+      deletions,
+      study,
+      mascot,
+      gemLedger,
+      profileName,
+    ] = await Promise.all([
       db.folders.toArray(),
       db.decks.toArray(),
       db.cards.toArray(),
       db.schedule.toArray(),
       db.reviewLogs.toArray(),
-      db.media.toArray(),
       db.deletions.toArray(),
       loadSavedStudySettings(db),
-      db.mascots.toArray(),
       getSetting<unknown>(db, SETTING_KEYS.mascot, undefined),
       db.gemLedger.toArray(),
       getProfileName(db),
-    ]),
-  );
+      db.media.each((row) => {
+        media.push({
+          id: row.id,
+          mime: row.mime,
+          size: row.size,
+          ...(row.sourceUrl ? { sourceUrl: row.sourceUrl } : {}),
+          stored: row.blob !== undefined,
+          ...(row.blob && (opts.includeMedia || mascotIds.has(row.id)) ? { bytes: row.blob } : {}),
+        });
+      }),
+    ]);
+    return {
+      folders,
+      decks,
+      cards,
+      schedule,
+      reviewLogs,
+      deletions,
+      study,
+      mascots,
+      mascot,
+      gemLedger,
+      profileName,
+    };
+  });
 
   const cardIds = new Set(cards.map((c) => c.id));
   const liveIds = { card: cardIds, deck: new Set(decks.map((d) => d.id)) };
@@ -112,18 +162,15 @@ export async function buildBackupBundle(
     ...(profileName ? { profile: { name: profileName } } : {}),
   };
   if (Object.keys(settings).length > 0) bundle.settings = settings;
-  const stored = new Set(media.filter((m) => m.blob).map((m) => m.id));
+  const stored = new Set(media.filter((m) => m.stored).map((m) => m.id));
   bundle.mascots = mascots.filter((m) => stored.has(m.id));
-  const mascotIds = new Set(bundle.mascots.map((m) => m.id));
   bundle.media = await Promise.all(
     media.map(async (m) => ({
       id: m.id,
       mime: m.mime,
       size: m.size,
       ...(m.sourceUrl && withoutQuery(m.sourceUrl) ? { sourceUrl: withoutQuery(m.sourceUrl) } : {}),
-      ...((opts.includeMedia || mascotIds.has(m.id)) && m.blob
-        ? { dataBase64: bytesToBase64(new Uint8Array(await readBlob(m.blob))) }
-        : {}),
+      ...(m.bytes ? { dataBase64: bytesToBase64(new Uint8Array(await readBlob(m.bytes))) } : {}),
     })),
   );
   return bundle;
@@ -361,6 +408,8 @@ export interface BackupErrorRecord {
   at: number;
   code: BackupError['code'] | null;
   message: string;
+  /** Set when the linked folder was the problem, so the sentence can name it. */
+  folder?: { code: BackupFolderError['code']; name: string };
 }
 
 async function recordError(db: AppDb, at: number, error: unknown): Promise<void> {
@@ -368,8 +417,51 @@ async function recordError(db: AppDb, at: number, error: unknown): Promise<void>
     at,
     code: error instanceof BackupError ? error.code : null,
     message: (error instanceof Error ? error.message : String(error)).slice(0, 300),
+    ...(error instanceof BackupFolderError
+      ? { folder: { code: error.code, name: error.folderName } }
+      : {}),
   };
   await setSetting(db, SETTING_KEYS.backupLastError, record).catch(() => {});
+}
+
+/** The stored failure, or `null` when the value is missing or not a record this app wrote. */
+export function parseBackupErrorRecord(value: unknown): BackupErrorRecord | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { at, code, message, folder } = value as Partial<BackupErrorRecord>;
+  if (typeof at !== 'number' || typeof message !== 'string') return null;
+  const known =
+    typeof code === 'string' && (BACKUP_ERROR_CODES as readonly string[]).includes(code);
+  const named =
+    typeof folder === 'object' &&
+    folder !== null &&
+    (folder.code === 'permission' || folder.code === 'missing') &&
+    typeof folder.name === 'string';
+  return {
+    at,
+    code: known ? code : null,
+    message,
+    ...(named ? { folder } : {}),
+  };
+}
+
+/**
+ * Forgets a stored failure about the linked folder (permission refused, folder gone) once the folder was reconnected
+ * or another one chosen: the failure was about a state that no longer holds. Other failures stay until a backup works.
+ */
+export async function clearFolderFailure(db: AppDb): Promise<void> {
+  const record = parseBackupErrorRecord(
+    await getSetting<unknown>(db, SETTING_KEYS.backupLastError, null),
+  );
+  if (record?.folder) await db.settings.delete(SETTING_KEYS.backupLastError);
+}
+
+/** The plain sentence for a stored failure, in the active language. */
+export function describeBackupFailure(record: BackupErrorRecord): string {
+  if (record.folder) {
+    return backupErrorMessage(new BackupFolderError(record.folder.code, record.folder.name));
+  }
+  if (record.code) return backupErrorMessage(new BackupError(record.code, record.message));
+  return record.message;
 }
 
 /** Records a user backup that failed before `createBackup` could run, such as a refused folder permission. */
@@ -380,6 +472,26 @@ export async function recordBackupFailure(
 ): Promise<void> {
   await setSetting(db, SETTING_KEYS.backupLastAttemptAt, now).catch(() => {});
   await recordError(db, now, error);
+}
+
+/** True when the library holds anything a wipe would destroy, and so anything worth a backup. */
+export async function hasContent(db: AppDb): Promise<boolean> {
+  const { folders, decks, cards, schedule, reviewLogs, media, deletions } = await tableCounts(db);
+  if (folders + decks + cards + schedule + reviewLogs + media + deletions > 0) return true;
+  const [gemLedger, mascots, study, mascot, profileName] = await Promise.all([
+    db.gemLedger.toArray(),
+    db.mascots.count(),
+    loadSavedStudySettings(db),
+    getSetting<unknown>(db, SETTING_KEYS.mascot, undefined),
+    getProfileName(db),
+  ]);
+  return (
+    gemLedger.some((entry) => entry.id !== SEED_ID) ||
+    mascots > 0 ||
+    Object.keys(study).length > 0 ||
+    typeof mascot === 'string' ||
+    typeof profileName === 'string'
+  );
 }
 
 /** Runs one backup at a time across hooks and tabs. Where Web Locks is missing (tests), only within this page. */
@@ -443,6 +555,8 @@ async function writeBackup(
           await setSetting(db, SETTING_KEYS.backupLastVerifiedAt, newest.manifest.verified.at);
           await setSetting(db, SETTING_KEYS.backupLastContentHash, newest.manifest.contentHash);
           await setSetting(db, SETTING_KEYS.lastBackupAt, newest.manifest.verified.at);
+          // The newest set is sound and holds this data, so an earlier failure no longer matters.
+          await db.settings.delete(SETTING_KEYS.backupLastError);
         });
       }
       return {

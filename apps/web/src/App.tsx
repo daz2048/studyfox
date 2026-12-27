@@ -8,6 +8,7 @@ import { AppearanceProvider } from './features/appearance/AppearanceContext.tsx'
 import { LanguageProvider } from './features/language/LanguageContext.tsx';
 import { ThemeProvider } from './features/theme/ThemeContext.tsx';
 import { WeatherProvider } from './features/weather/WeatherContext.tsx';
+import { useAutoBackup } from './features/importExport/useAutoBackup.ts';
 import { AppRoutes } from './routes.tsx';
 
 /** The address the app is served under: "/" normally, "/studyfox/" on GitHub Pages. */
@@ -17,6 +18,7 @@ export function App() {
   useEffect(() => {
     void ensurePersistenceRequested(db).catch(() => undefined);
   }, []);
+  useAutoBackup(db);
 
   return (
     <ThemeProvider>

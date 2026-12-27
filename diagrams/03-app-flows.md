@@ -186,6 +186,30 @@ sequenceDiagram
   Fo-->>Db: files whose hash equals their name are stored; the rest are listed
 ```
 
+While the app is open and a folder is linked, backups also start by themselves. Each trigger runs the same checks, one pass at a time, and never asks the
+browser for permission:
+
+```mermaid
+flowchart TD
+  T["Trigger: 3 s after opening · every 15 min while visible · 20 s after a study session · tab hidden · retry after a failure"] --> S{"Automatic backups on?"}
+  S -- no --> Z["Do nothing"]
+  S -- yes --> F{"Folder linked and writable now?"}
+  F -- "needs permission" --> P["Pause: the banner offers Reconnect"]
+  F -- "not linked or unsupported" --> Z
+  F -- yes --> E{"Library empty?"}
+  E -- yes --> Z
+  E -- no --> W{"Waiting after a failure?"}
+  W -- yes --> Z
+  W -- no --> D{"Something changed here since the last backup?"}
+  D -- no --> Z
+  D -- yes --> I{"Newest set or last check an interval old? (a finished session: 5 minutes)"}
+  I -- no --> Z
+  I -- yes --> B["createBackup: images, bundle, manifest, prune"]
+  B -- "same data as the newest set" --> C["No file; last checked moves"]
+  B -- written --> G["New auto set"]
+  B -- failed --> R["Record the reason; retry after 1, 5, 30 minutes, then stop; banner shows it with Try again"]
+```
+
 The banner is driven by `backupStatus()` and appears whenever there is data and the status is not `fresh`:
 
 ```mermaid
