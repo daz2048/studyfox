@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createDeck, getSetting, setSetting, SETTING_KEYS } from '../src/db/index.ts';
 import { BackupFolderError, type FolderState } from '../src/features/importExport/backupFolder.ts';
 import { BackupBanner } from '../src/features/importExport/BackupBanner.tsx';
+import { loadAutoBackupSetting } from '../src/features/importExport/autoBackup.ts';
 import { BackupFolderCard } from '../src/features/importExport/BackupFolderCard.tsx';
 import type { FolderHandle } from '../src/lib/fileAccess.ts';
 import { freshDb } from './helpers.ts';
@@ -142,6 +143,49 @@ describe('<BackupFolderCard>', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Unlink' }));
     await waitFor(() => expect(folder.store.clear).toHaveBeenCalledTimes(1));
+  });
+
+  describe('automatic backups', () => {
+    it('is switched on daily by default, and saves a changed choice', async () => {
+      setState({ status: 'ready', name: 'data', handle });
+      const { db } = renderCard();
+      const box = await screen.findByRole('checkbox', { name: /Back up automatically/ });
+      expect((box as HTMLInputElement).checked).toBe(true);
+      const interval = screen.getByLabelText('At most once every') as HTMLSelectElement;
+      expect(interval.value).toBe('day');
+      expect([...interval.options].map((o) => o.textContent)).toEqual(['hour', 'day', 'week']);
+      expect(screen.queryByTestId('auto-backup-paused')).toBeNull();
+
+      fireEvent.change(interval, { target: { value: 'week' } });
+      await waitFor(async () =>
+        expect(await loadAutoBackupSetting(db)).toEqual({ enabled: true, interval: 'week' }),
+      );
+
+      fireEvent.click(box);
+      await waitFor(async () =>
+        expect(await loadAutoBackupSetting(db)).toEqual({ enabled: false, interval: 'week' }),
+      );
+      await waitFor(() => expect(screen.queryByLabelText('At most once every')).toBeNull());
+    });
+
+    it('says it is paused while the folder needs permission, and not when it is off', async () => {
+      setState({ status: 'needs-permission', name: 'data', handle });
+      const { db } = renderCard();
+      expect((await screen.findByTestId('auto-backup-paused')).textContent).toMatch(/reconnect/);
+
+      fireEvent.click(screen.getByRole('checkbox', { name: /Back up automatically/ }));
+      await waitFor(async () => expect((await loadAutoBackupSetting(db)).enabled).toBe(false));
+      await waitFor(() => expect(screen.queryByTestId('auto-backup-paused')).toBeNull());
+    });
+
+    it('needs a folder: without one it only says so', () => {
+      setState({ status: 'unlinked' });
+      renderCard();
+      expect(screen.getByTestId('auto-backup-needs-folder').textContent).toMatch(
+        /need a backup folder/,
+      );
+      expect(screen.queryByTestId('auto-backup')).toBeNull();
+    });
   });
 
   it('offers Reconnect instead of Back up now when permission is needed', () => {

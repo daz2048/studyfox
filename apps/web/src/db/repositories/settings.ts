@@ -30,6 +30,8 @@ export const SETTING_KEYS = {
   backupLastError: 'backup.lastError',
   /** The folder handle chosen for backups: browser-local, so it is never exported and cannot be restored from a file. */
   backupFolder: 'backup.folder',
+  /** `{ enabled, interval }` for automatic backups into that folder; absent means the defaults (on, daily). */
+  backupAuto: 'backup.auto',
   persistAskedAt: 'persistAskedAt',
   newPerDay: 'study.newPerDay',
   questionMode: 'study.questionMode',
@@ -45,9 +47,11 @@ export const SETTING_KEYS = {
 
 /**
  * Settings that outlive Delete all data. The folder link points at backups that exist outside this
- * browser, and the install id is what keeps their retention and ownership consistent.
+ * browser, the install id is what keeps their retention and ownership consistent, and the automatic
+ * backup choice is about those same backups (turning it off must not quietly undo itself).
  */
 export const SETTINGS_KEPT_ON_DELETE: readonly string[] = [
   SETTING_KEYS.backupFolder,
   SETTING_KEYS.backupInstallId,
+  SETTING_KEYS.backupAuto,
 ];

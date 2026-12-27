@@ -21,7 +21,9 @@
       "remindFailed": "Could not postpone the backup reminder: {{message}}",
       "folderDisconnected": "Your backup folder “{{name}}” is disconnected.",
       "folderBody": "Studyfox cannot save backups there until you reconnect it.",
-      "reconnect": "Reconnect folder"
+      "reconnect": "Reconnect folder",
+      "failed": "Your last backup attempt failed.",
+      "tryAgain": "Try again"
     },
     "doneDownloaded": "Backed up {{items}} to your downloads as {{fileName}}",
     "doneSaved": "Backed up {{items}} as {{fileName}}",
@@ -56,6 +58,19 @@
       "reconnectRefused": "Permission was not given. Choose the folder again in Settings, or unlink it.",
       "linkFailed": "Could not use that folder: {{message}}",
       "unsupported": "Saving backups to a folder needs Chrome or Edge. Here, Export backup saves a file you keep yourself."
+    },
+    "auto": {
+      "enable": "Back up automatically",
+      "enableHint": "While Studyfox is open, it saves a backup to this folder after a study session, and otherwise at most once per interval when something changed. Nothing runs while the app is closed.",
+      "interval": "At most once every",
+      "intervals": {
+        "hour": "hour",
+        "day": "day",
+        "week": "week"
+      },
+      "paused": "Paused until you reconnect the folder.",
+      "needsFolder": "Automatic backups need a backup folder.",
+      "saveFailed": "Could not save this choice: {{message}}"
     }
   },
   "images": {

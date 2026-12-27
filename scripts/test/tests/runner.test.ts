@@ -168,6 +168,7 @@ describe('area profile', () => {
       'e2e/public-catalog.spec.ts',
       'e2e/import-formats.spec.ts',
       'e2e/scale.spec.ts',
+      'e2e/auto-backup.spec.ts',
     ]);
   });
 

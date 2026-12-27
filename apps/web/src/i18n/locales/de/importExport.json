@@ -21,7 +21,9 @@
       "remindFailed": "Die Sicherungserinnerung konnte nicht verschoben werden: {{message}}",
       "folderDisconnected": "Dein Sicherungsordner „{{name}}“ ist getrennt.",
       "folderBody": "Studyfox kann dort keine Sicherungen speichern, bis du ihn wieder verbindest.",
-      "reconnect": "Ordner wieder verbinden"
+      "reconnect": "Ordner wieder verbinden",
+      "failed": "Der letzte Sicherungsversuch ist fehlgeschlagen.",
+      "tryAgain": "Erneut versuchen"
     },
     "doneDownloaded": "Sicherung erstellt ({{items}}) in deinen Downloads als {{fileName}}",
     "doneSaved": "Sicherung erstellt ({{items}}) als {{fileName}}",
@@ -56,6 +58,19 @@
       "reconnectRefused": "Die Erlaubnis wurde nicht erteilt. Wähle den Ordner in den Einstellungen erneut aus oder löse die Verknüpfung.",
       "linkFailed": "Dieser Ordner kann nicht verwendet werden: {{message}}",
       "unsupported": "Das Speichern von Sicherungen in einem Ordner erfordert Chrome oder Edge. Hier speichert „Sicherung exportieren“ eine Datei, die du selbst aufbewahrst."
+    },
+    "auto": {
+      "enable": "Automatisch sichern",
+      "enableHint": "Solange Studyfox geöffnet ist, speichert es nach einer Lernsitzung eine Sicherung in diesem Ordner und sonst höchstens einmal pro Intervall, wenn sich etwas geändert hat. Bei geschlossener App läuft nichts.",
+      "interval": "Höchstens einmal pro",
+      "intervals": {
+        "hour": "Stunde",
+        "day": "Tag",
+        "week": "Woche"
+      },
+      "paused": "Pausiert, bis du den Ordner wieder verbindest.",
+      "needsFolder": "Automatische Sicherungen brauchen einen Sicherungsordner.",
+      "saveFailed": "Diese Auswahl konnte nicht gespeichert werden: {{message}}"
     }
   },
   "images": {

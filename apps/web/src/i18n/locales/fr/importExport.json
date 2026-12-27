@@ -25,7 +25,9 @@
       "remindFailed": "Impossible de reporter le rappel de sauvegarde : {{message}}",
       "folderDisconnected": "Votre dossier de sauvegarde « {{name}} » est déconnecté.",
       "folderBody": "Studyfox ne peut plus y enregistrer de sauvegardes tant que vous ne l’avez pas reconnecté.",
-      "reconnect": "Reconnecter le dossier"
+      "reconnect": "Reconnecter le dossier",
+      "failed": "La dernière tentative de sauvegarde a échoué.",
+      "tryAgain": "Réessayer"
     },
     "doneDownloaded": "Sauvegarde effectuée ({{items}}) dans vos téléchargements sous le nom {{fileName}}",
     "doneSaved": "Sauvegarde effectuée ({{items}}) sous le nom {{fileName}}",
@@ -60,6 +62,19 @@
       "reconnectRefused": "L’autorisation n’a pas été accordée. Choisissez à nouveau le dossier dans les Réglages ou dissociez-le.",
       "linkFailed": "Impossible d’utiliser ce dossier : {{message}}",
       "unsupported": "Enregistrer les sauvegardes dans un dossier nécessite Chrome ou Edge. Ici, Exporter la sauvegarde crée un fichier que vous conservez vous-même."
+    },
+    "auto": {
+      "enable": "Sauvegarder automatiquement",
+      "enableHint": "Tant que Studyfox est ouvert, il enregistre une sauvegarde dans ce dossier après une session d’étude et, sinon, au plus une fois par intervalle lorsque quelque chose a changé. Rien ne s’exécute quand l’application est fermée.",
+      "interval": "Au plus une fois par",
+      "intervals": {
+        "hour": "heure",
+        "day": "jour",
+        "week": "semaine"
+      },
+      "paused": "En pause jusqu’à ce que vous reconnectiez le dossier.",
+      "needsFolder": "La sauvegarde automatique nécessite un dossier de sauvegarde.",
+      "saveFailed": "Impossible d’enregistrer ce choix : {{message}}"
     }
   },
   "images": {

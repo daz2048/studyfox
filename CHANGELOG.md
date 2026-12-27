@@ -3,6 +3,16 @@
 Every merged pull request is a release: the version in `package.json` goes up by one minor step and gets an entry here,
 newest first. The app shows these notes on its Release notes page (Home → version link).
 
+## 0.49.0 — Backups that make themselves
+
+_2026-12-25 · PR #50_
+
+- With a backup folder linked, Studyfox now backs up by itself while it is open: shortly after you open it, every 15 minutes while the tab is visible, after a study session and when you leave the tab. It writes at most one backup per interval you choose (daily by default) and only when something changed, so an unchanged library never gets a new file.
+- Settings → Backup folder has “Back up automatically” and “At most once every” (hour, day or week). Switching it off is remembered, even after Delete all data.
+- It never asks the browser for permission and never backs up an empty library. If the folder needs permission again, backups pause and the Reconnect banner appears; if a backup fails, the banner says why and offers Try again, and Studyfox retries after 1, 5 and 30 minutes before it stops.
+- Backups read your images one at a time instead of all at once, so a large library no longer needs a large amount of memory while it is backed up.
+- Nothing runs while the app is closed: a browser cannot do that.
+
 ## 0.48.0 — Your images in the backup folder
 
 _2026-12-25 · PR #49_

@@ -1,7 +1,12 @@
 import type { BackupReason } from '@julia-studyfox/core';
 import type { AppDb } from '../../db/dexie.ts';
-import { tableCounts } from '../../db/repositories/counts.ts';
-import { createBackup, listBackupSets, verifyStored, type StoredBackupSet } from './backup.ts';
+import {
+  createBackup,
+  hasContent,
+  listBackupSets,
+  verifyStored,
+  type StoredBackupSet,
+} from './backup.ts';
 import type { BackupSink } from './backupSinks.ts';
 import { i18n } from '../../i18n/index.ts';
 import {
@@ -57,12 +62,6 @@ async function pruneSafetyCopies(sink: BackupSink): Promise<void> {
   } catch {
     // Housekeeping only: a failure leaves extra copies behind, never fewer.
   }
-}
-
-/** True when the library holds anything a wipe would destroy. */
-async function hasContent(db: AppDb): Promise<boolean> {
-  const { folders, decks, cards, schedule, reviewLogs, media, deletions } = await tableCounts(db);
-  return folders + decks + cards + schedule + reviewLogs + media + deletions > 0;
 }
 
 /**

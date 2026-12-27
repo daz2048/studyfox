@@ -25,7 +25,9 @@
       "remindFailed": "No se pudo posponer el recordatorio de copia de seguridad: {{message}}",
       "folderDisconnected": "Tu carpeta de copias de seguridad «{{name}}» está desconectada.",
       "folderBody": "Studyfox no puede guardar copias allí hasta que la vuelvas a conectar.",
-      "reconnect": "Reconectar carpeta"
+      "reconnect": "Reconectar carpeta",
+      "failed": "El último intento de copia de seguridad falló.",
+      "tryAgain": "Reintentar"
     },
     "doneDownloaded": "Copia de seguridad hecha ({{items}}) en tus descargas como {{fileName}}",
     "doneSaved": "Copia de seguridad hecha ({{items}}) como {{fileName}}",
@@ -60,6 +62,19 @@
       "reconnectRefused": "No se concedió el permiso. Elige la carpeta de nuevo en Ajustes o desvincúlala.",
       "linkFailed": "No se pudo usar esa carpeta: {{message}}",
       "unsupported": "Guardar copias en una carpeta requiere Chrome o Edge. Aquí, «Exportar copia de seguridad» guarda un archivo que conservas tú."
+    },
+    "auto": {
+      "enable": "Hacer copias automáticamente",
+      "enableHint": "Mientras Studyfox está abierto, guarda una copia en esta carpeta después de una sesión de estudio y, por lo demás, como máximo una vez por intervalo si algo ha cambiado. No se ejecuta nada mientras la aplicación está cerrada.",
+      "interval": "Como máximo una vez cada",
+      "intervals": {
+        "hour": "hora",
+        "day": "día",
+        "week": "semana"
+      },
+      "paused": "En pausa hasta que vuelvas a conectar la carpeta.",
+      "needsFolder": "Las copias automáticas necesitan una carpeta de copias de seguridad.",
+      "saveFailed": "No se pudo guardar esta elección: {{message}}"
     }
   },
   "images": {

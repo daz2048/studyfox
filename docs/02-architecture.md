@@ -44,7 +44,8 @@ IndexedDB lives per origin in one browser profile and can be wiped by "clear sit
 3. **Backups are first-class**: Settings → Export backup / Restore (schema-versioned JSON). In Chrome and Edge the File System Access API can write
    into a linked folder (choose the project's `data/` and backups land in `data/backups/`, each read back and checked, with a manifest sidecar;
    backups to a folder run one at a time across tabs, and an earlier set counts as up to date only while its bundle still checks out; images are saved once each as
-   `data/media/<sha256>.<ext>` before the bundle, and a replace restore loads them back); elsewhere
+   `data/media/<sha256>.<ext>` before the bundle, and a replace restore loads them back; while the app is open with a folder linked, backups also run by themselves,
+   after opening, every 15 minutes, after a study session and when the tab is hidden, and never ask for permission); elsewhere
    there is a save dialog or a normal download. A banner appears when there is no backup, the last backup is > 7 days old, or the linked folder needs
    permission again; "Remind me in 3 days" temporarily hides it on this device without marking a backup as made.
 4. Backups are committed to the private repo (text only). Working images stay in ignored

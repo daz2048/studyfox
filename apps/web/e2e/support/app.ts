@@ -85,3 +85,16 @@ export async function useSessionStyle(page: Page, style: 'mixed' | 'flashcard') 
   await button.click();
   await expect(page.getByLabel('Question style')).toBeHidden();
 }
+
+/** Shows the answer of the flashcard on screen and rates it with a key (1 = Again … 4 = Easy). */
+export async function rate(page: Page, key: string) {
+  const progress = page.getByTestId('study-progress');
+  const before = await progress.innerText();
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('group', { name: /how well/i })).toBeVisible();
+  await page.keyboard.press(key);
+  await page.waitForFunction(
+    (prev) => document.querySelector('[data-testid="study-progress"]')?.textContent !== prev,
+    before,
+  );
+}

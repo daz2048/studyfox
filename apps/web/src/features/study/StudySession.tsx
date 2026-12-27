@@ -12,6 +12,7 @@ import { useDb } from '../../components/DbContext.tsx';
 import { SelectField } from '../../components/Field.tsx';
 import { Markdown } from '../../components/Markdown.tsx';
 import { useToast } from '../../components/Toast.tsx';
+import { notifyStudySessionEnded } from '../../lib/appEvents.ts';
 import { formatDateTime, formatInterval } from '../../lib/format.ts';
 import { isTextEntry, useWindowKeydown } from '../../lib/hooks.ts';
 import { useGemsEnabled, useLedger } from '../gems/hooks.ts';
@@ -504,6 +505,11 @@ function Summary({
 }) {
   const { t } = useTranslation('study');
   const s = summarise(session);
+  const answered = s.answered > 0;
+  // New review history now exists; automatic backups listen for this.
+  useEffect(() => {
+    if (answered) notifyStudySessionEnded();
+  }, [answered]);
   return (
     <div className="mx-auto max-w-xl text-center" data-testid="session-summary">
       <h1 className="mb-1 text-2xl font-semibold">

@@ -1,6 +1,6 @@
 # B12 — Automatic backups and restore safety
 
-**Status:** Partially done (S1 in PR #32, S2 in PR #46, S3 in PR #47, S4 in PR #49; S5–S8 open) · **Priority:** P1 · **Size:** L (eight slices, S1–S8) · **Depends on:** none to start; slices S3 onwards get their browser specs on the [B11](../done/B11-test-tiers-and-full-smoke-gate.md) T5 harness, but can ship with unit tests first · **Related:** [B13](../to-do/B13-import-automation.md), [B4](../partially-done/B04-csv-tsv-import-and-export.md), [B3](../to-do/B03-print-pdf.md), [B14](../partially-done/B14-anki-package-apkg.md), [B5](../done/B05-data-integrity-gaps.md)
+**Status:** Partially done (S1 in PR #32, S2 in PR #46, S3 in PR #47, S4 in PR #49, S5 in PR #50; S6–S8 open) · **Priority:** P1 · **Size:** L (eight slices, S1–S8) · **Depends on:** none to start; slices S3 onwards get their browser specs on the [B11](../done/B11-test-tiers-and-full-smoke-gate.md) T5 harness, but can ship with unit tests first · **Related:** [B13](../to-do/B13-import-automation.md), [B4](../partially-done/B04-csv-tsv-import-and-export.md), [B3](../to-do/B03-print-pdf.md), [B14](../partially-done/B14-anki-package-apkg.md), [B5](../done/B05-data-integrity-gaps.md)
 
 **Pick-up contract.** Read this file, [AGENTS.md](../../AGENTS.md) and [03-data-model.md](../../docs/03-data-model.md). Check the branch and worktree and keep unrelated
 changes. Take the lowest open slice in the [progress log](#progress-log) whose dependencies are done; one slice per PR. Never commit or push without
@@ -66,7 +66,7 @@ IndexedDB and moves them as files. Two places, both owned by you:
 - **`gry-darka` (browser game, release 0.5.1):** `/Users/panasid/git/gry-darka/minecraft/0.5.1/backups.js` (129 lines, export and import),
   `saves.js` (760 lines, IndexedDB store), tests in `tests/backups.test.js` and `tests/saves.test.js`, and the "Kopie zapasowe / World backups"
   section of its `README.md`. World backups landed in PR #20 (0.3) and carried through 0.4, 0.5 and 0.5.1.
-- **`tools-daz` (server worlds):** `/Users/panasid/git/tools-daz/minecraft/scripts/backup.sh` (Bash `tar.gz` of a server world, keep the newest N).
+- **`tools` (server worlds):** [Minecraft backup script](https://github.com/daz2048/tools/blob/main/infra/minecraft/scripts/backup.sh) (Bash `tar.gz` of a server world, keep the newest N).
 
 What it does well, and what it does not:
 
@@ -86,7 +86,7 @@ What it does well, and what it does not:
 | **Honest scope in the docs:** what is and is not in a backup, typical size (5.33 MiB), and "SHA-256 detects accidental damage, not who created the file"                                                                          | **Borrow the wording** for the Settings help text and [03-data-model.md](../../docs/03-data-model.md)                                                                         |
 | **Manual only:** export is a button, import is a file pick; no folder, no schedule, no rotation, no verified read-back, no restore drill                                                                                          | Same gap we have today; this is exactly what B12 adds                                                                                                                         |
 
-**`tools-daz/minecraft/scripts/backup.sh`.** A timestamped `tar.gz` per world, a `_latest` symlink, keep the newest N (default 5) per world by mtime,
+**[Minecraft backup script in `tools`](https://github.com/daz2048/tools/blob/main/infra/minecraft/scripts/backup.sh).** A timestamped `tar.gz` per world, a `_latest` symlink, keep the newest N (default 5) per world by mtime,
 rotation only after a successful archive, a log file, `NO_COLOR`, `--keep`. Missing, and called out in its own README: no consistency with the running
 server, no verification of the archive (`tar -tzf` or a checksum), no restore command ("test restoration separately"), fixed paths. Reading it,
 `((success_count++))` under `set -e` looks like it would stop `--all` after the first success (a post-increment from 0 returns status 1); not run,
@@ -421,7 +421,7 @@ Each slice is one PR. Sizes: S a few files, M a feature with UI and tests. Prior
   (`loadImagesFromLinkedFolder`, shown as a progress count in the dialog and a toast with the counts); Settings → Import has **Load images from backup folder**
   (it may ask for permission again) and lists every id still without bytes. No `ExportBundle` or Dexie change.
 - **Not in S4:** verifying every existing image file (size only; `backup:check` in S7 hashes them all), pruning image files nothing refers to (S7), restoring from
-  the folder's list of sets (S6), and `buildBackupBundle` still reads every image row into memory (as before; worth reading metadata only before S5 runs it unattended).
+  the folder's list of sets (S6). (`buildBackupBundle` read every image into memory at once until S5, which reads the rows one at a time.)
 
 ### S5 — Automatic triggers (M, P1)
 
@@ -431,6 +431,29 @@ Each slice is one PR. Sizes: S a few files, M a feature with UI and tests. Prior
 - **Accept:** with a fake clock, start-up after 25 h writes exactly one set; two tabs write one; unchanged data writes nothing and only moves
   "last checked"; failures back off and show the reason; finishing a session triggers a backup; a `needs-permission` state pauses it and shows the banner.
 - **Tests:** unit with injected clock and lock; Playwright `page.clock` for the 24 h case.
+
+- **As built:** `autoBackup.ts` holds the rules and `useAutoBackup()` (mounted in `App.tsx`) starts them. Nothing runs while the app is closed. `createAutoBackup(db, env)`
+  makes one pass at a time (a promise chain per tab; across tabs `createBackup` already runs inside the Web Lock `studyfox:backup`) and does nothing when: automatic
+  backups are off; there is no folder that can be written **right now** (it never asks for permission; `needs-permission` shows the existing Reconnect banner and the
+  Settings note "Paused until you reconnect the folder"); the library is empty (so an empty set can never become the newest backup; `hasContent` is now shared with the
+  safety copies); a failure's wait is not over; or nothing changed here since the last backup. Otherwise a backup is due when the newest set's verified time, or the last
+  "nothing changed" check (`backup.lastCheckedAt`), is at least one interval old (1 hour, 1 day or 1 week; default **on, daily**, kept by Delete all data like the folder
+  link), or the newest set is dated more than an interval in the future (clock set back). A finished study session needs no interval, only five minutes since the last
+  backup. "Newest" means the newest verified set from this installation, so another browser profile using the same folder cannot postpone its schedule. Changing or
+  reconnecting the folder also marks the destination as needing a fresh check; Dexie observes the folder setting so this happens in every open tab. `createBackup`
+  stays the judge: unchanged data writes no file, only moves "last checked", and clears an earlier stored failure. Triggers: 3 s after the app opens;
+  every 15 minutes while the tab is visible; 20 s after a session summary (`STUDY_SESSION_ENDED`, fired from the summary when something was answered; a second summary
+  restarts the wait, and hiding the tab runs it at once); when the tab is hidden; and the retry after a failure. Failures back off 1, 5 and 30 minutes, then automatic
+  tries stop until a backup works (any backup, even a manual one, clears the stored error), the folder is linked again, or the app reopens. A write that finds permission gone
+  is a pause, not a failure (no backoff). The banner has a failed state (`Your last backup attempt failed.`, the reason in plain language and **Try again**), driven by
+  `backup.lastError`, which now also records whether the folder was the problem; it outranks the "last backup is old" reminder and yields to the Reconnect state.
+  **Differences from the design above:** dirty detection is an in-memory flag per tab, set by Dexie's `storagemutated` event for the tables a backup contains (writes in
+  other tabs arrive through Dexie's BroadcastChannel; settings and import history are ignored, since a backup writes its own progress there, except the linked-folder
+  setting), and unknown at start counts as changed; the stored fingerprint was not needed because `contentHash` is the arbiter and the flag only avoids rebuilding the bundle
+  every 15 minutes. "Tab hidden" is one more moment to check the same rules rather than a forced backup. `buildBackupBundle` now reads image rows one at a time and keeps bytes
+  only for embedded images and mascots.
+  No `ExportBundle` or Dexie change; `backup.auto` is an install-local settings row, never exported.
+- **Not in S5:** a restore drill or any use of the sets (S6), pruning of image files (S7), and no scheduling while the app is closed (not possible in a browser).
 
 ### S6 — Restore assistant and restore drill (M, P1)
 
@@ -492,13 +515,13 @@ to `done/` with the last).
 
 ## Progress log
 
-| Slice | Status | Date       | PR / note                                                                                                                                                                                                                                              |
-| ----- | ------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| S1    | built  | 2026-12-01 | PR #32. Manifest sidecar, `sourceUrl` query dropped, ADR 0011; no `ExportBundle` or Dexie change                                                                                                                                                       |
-| S2    | built  | 2026-12-24 | PR #46. OPFS sink, safety copies before replace-restore and Delete all data, undo list in Settings; no `ExportBundle` or Dexie change                                                                                                                  |
-| S3    | built  | 2026-12-24 | PR #47. Linked folder (Chromium), folder sink, Backup folder card, Reconnect banner, link kept on Delete all data; manifests in `data/backups/` handled by the dev service, `guard.data-valid` and `start-gizmo.sh`; no `ExportBundle` or Dexie change |     |
-| S4    | built  | 2026-12-25 | PR #49. `media/<sha256>.<ext>` beside `backups/` in the linked folder, written before the bundle, incremental and read back; manifest `media` block; restore loads images from the folder; missing ones are listed; no `ExportBundle` or Dexie change  |
-| S5    | open   |            |                                                                                                                                                                                                                                                        |
-| S6    | open   |            |                                                                                                                                                                                                                                                        |
-| S7    | open   |            |                                                                                                                                                                                                                                                        |
-| S8    | open   |            | optional                                                                                                                                                                                                                                               |
+| Slice | Status | Date       | PR / note                                                                                                                                                                                                                                                                        |
+| ----- | ------ | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S1    | built  | 2026-12-01 | PR #32. Manifest sidecar, `sourceUrl` query dropped, ADR 0011; no `ExportBundle` or Dexie change                                                                                                                                                                                 |
+| S2    | built  | 2026-12-24 | PR #46. OPFS sink, safety copies before replace-restore and Delete all data, undo list in Settings; no `ExportBundle` or Dexie change                                                                                                                                            |
+| S3    | built  | 2026-12-24 | PR #47. Linked folder (Chromium), folder sink, Backup folder card, Reconnect banner, link kept on Delete all data; manifests in `data/backups/` handled by the dev service, `guard.data-valid` and `start-gizmo.sh`; no `ExportBundle` or Dexie change                           |     |
+| S4    | built  | 2026-12-25 | PR #49. `media/<sha256>.<ext>` beside `backups/` in the linked folder, written before the bundle, incremental and read back; manifest `media` block; restore loads images from the folder; missing ones are listed; no `ExportBundle` or Dexie change                            |
+| S5    | built  | 2026-12-25 | PR #50. `autoBackup.ts` and `useAutoBackup()`: opening, every 15 minutes, after a study session and on hiding the tab; interval setting (default daily); 1/5/30-minute backoff; permission pause; banner failed state; images read row by row; no `ExportBundle` or Dexie change |     |
+| S6    | open   |            |                                                                                                                                                                                                                                                                                  |
+| S7    | open   |            |                                                                                                                                                                                                                                                                                  |
+| S8    | open   |            | optional                                                                                                                                                                                                                                                                         |

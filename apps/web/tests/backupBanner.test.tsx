@@ -142,6 +142,60 @@ describe('<BackupBanner>', () => {
     expect(await screen.findByTestId('backup-banner')).toBeTruthy();
   });
 
+  describe('when the last backup attempt failed', () => {
+    const failure = (extra: object = {}) => ({
+      at: Date.now(),
+      code: null,
+      message: 'disk full',
+      ...extra,
+    });
+
+    it('says what went wrong and offers to try again, whatever the age of the last backup', async () => {
+      const db = freshDb();
+      await createDeck(db, { title: 'D' });
+      await setSetting(db, SETTING_KEYS.lastBackupAt, Date.now());
+      renderWithApp(<BackupBanner />, { db });
+      await waitFor(() => expect(screen.queryByTestId('backup-banner')).toBeNull());
+
+      await setSetting(db, SETTING_KEYS.backupLastError, failure());
+      const banner = await screen.findByTestId('backup-banner');
+      expect(banner.textContent).toContain('Your last backup attempt failed.');
+      expect(banner.textContent).toContain('disk full');
+      expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Back up now' })).toBeNull();
+
+      await db.settings.delete(SETTING_KEYS.backupLastError);
+      await waitFor(() => expect(screen.queryByTestId('backup-banner')).toBeNull());
+    });
+
+    it('names the folder when the folder was the problem, and can be snoozed', async () => {
+      const db = freshDb();
+      await createDeck(db, { title: 'D' });
+      await setSetting(db, SETTING_KEYS.lastBackupAt, Date.now());
+      await setSetting(
+        db,
+        SETTING_KEYS.backupLastError,
+        failure({ folder: { code: 'missing', name: 'data' } }),
+      );
+      renderWithApp(<BackupBanner />, { db });
+      expect((await screen.findByTestId('backup-banner')).textContent).toContain(
+        'The folder “data” could not be found.',
+      );
+
+      fireEvent.click(screen.getByRole('button', { name: 'Remind me in 3 days' }));
+      await waitFor(() => expect(screen.queryByTestId('backup-banner')).toBeNull());
+    });
+
+    it('ignores a stored value that is not a failure record', async () => {
+      const db = freshDb();
+      await createDeck(db, { title: 'D' });
+      await setSetting(db, SETTING_KEYS.lastBackupAt, Date.now());
+      await setSetting(db, SETTING_KEYS.backupLastError, 'junk');
+      renderWithApp(<BackupBanner />, { db });
+      await waitFor(() => expect(screen.queryByTestId('backup-banner')).toBeNull());
+    });
+  });
+
   it('keeps the reminder visible and reports a snooze save failure', async () => {
     const db = freshDb();
     await deckWithCards(db, 10);
