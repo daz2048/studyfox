@@ -28,11 +28,32 @@ initial HTML, emits the About page and `sitemap.xml` as real files, and adds can
 structured-data metadata. Personal deck, study, profile, history, search, settings and other dynamic app
 screens are marked `noindex`; their IndexedDB data is never included in the public build.
 
-`/studyfox/robots.txt` is deliberately not used as the site policy: `robots.txt` is authoritative only at
-the host root (`https://daz2048.github.io/robots.txt`), which a project Pages repository cannot control.
-Submit `https://daz2048.github.io/studyfox/sitemap.xml` directly in Google Search Console and Bing Webmaster
-Tools instead. If a custom domain or user-level Pages site takes control of the host root later, add a
-host-root `robots.txt` there as a separate infrastructure change.
+`/studyfox/robots.txt` is deliberately not used as the site policy: `robots.txt`
+is authoritative only at the host root
+(`https://daz2048.github.io/robots.txt`), which the separate
+`daz2048.github.io` user-site repository owns. That root file now advertises the
+Games and Studyfox sitemaps. Also submit
+`https://daz2048.github.io/studyfox/sitemap.xml` directly in Google Search
+Console and Bing Webmaster Tools.
+
+For a new Search Console property or a repository rename:
+
+1. Choose a **URL prefix** property for the exact Pages address; a Domain
+   property requires DNS control of `github.io`.
+2. Download Google's `google*.html` verification file into
+   `apps/web/public/`, publish `main`, and click **Verify**. Vite copies that
+   file to the deployment unchanged.
+3. Submit `sitemap.xml`, then request indexing for the homepage and About page.
+4. Update `VITE_BASE`, canonical/Open Graph URLs, structured data and sitemap
+   output before publishing a new path.
+5. Run the shared audit from the `tools` repository:
+
+   ```bash
+   python3 tools/github-pages-audit/audit.py --repo studyfox
+   ```
+
+The audit fails stale canonical, Open Graph or sitemap URLs and reports missing
+Search Console verification. `--strict` makes that warning fail too.
 
 Publication includes the generated Public decks catalogue from `main`. This is the chosen publication mode for the existing repository; the catalogue
 is part of both the repository and the deployed site.
