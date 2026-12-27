@@ -5,7 +5,7 @@ newest first. The app shows these notes on its Release notes page (Home → vers
 
 ## 0.49.0 — Backups that make themselves
 
-_2026-12-25 · PR #50_
+_2026-12-25 · PR #51_
 
 - With a backup folder linked, Studyfox now backs up by itself while it is open: shortly after you open it, every 15 minutes while the tab is visible, after a study session and when you leave the tab. It writes at most one backup per interval you choose (daily by default) and only when something changed, so an unchanged library never gets a new file.
 - Settings → Backup folder has “Back up automatically” and “At most once every” (hour, day or week). Switching it off is remembered, even after Delete all data.
